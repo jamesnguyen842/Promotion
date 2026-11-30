@@ -3,1065 +3,1269 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Báo Cáo Chương Trình Khuyến Mãi</title>
+<title>Báo cáo tổng hợp tồn kho</title>
+
+<!-- Cấu hình CSS của theme Sailor -->
+<link href="assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+<link href="assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
+<link href="assets/vendor/aos/aos.css" rel="stylesheet">
+<link href="assets/css/main.css" rel="stylesheet"> 
+
 <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;500;600&family=Raleway:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
 <style>
-:root { --bg: #f2f7f5; --fg: #2b3d36; --mut: #688478; --card: #ffffff; --line: #cddcd6; --ac: #34645c; --ac2: #d6e5df; --ac-hover: #264a44; --shadow: 0px 8px 24px rgba(52, 100, 92, 0.1); }
-* { box-sizing: border-box; } 
-body { margin: 0; background: var(--bg); color: var(--fg); font: 13px/1.5 "Open Sans", sans-serif; } [hidden] { display: none !important; }
-#login { display: flex; align-items: center; justify-content: center; height: 100vh; background: #2b3d36; }
-.login-box { background: #fff; padding: 40px 30px; border-radius: 16px; box-shadow: var(--shadow); width: 100%; max-width: 360px; text-align: center; }
-.login-box h2 { margin-top: 0; font-family: "Raleway", sans-serif; color: var(--ac); margin-bottom: 20px; }
-.login-box input { width: 100%; padding: 10px 15px; margin-bottom: 15px; border: 1px solid var(--line); border-radius: 8px; font-size: 14px; outline: none; }
-.login-box button { width: 100%; padding: 10px; background: var(--ac); color: #fff; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; }
-#loginErr { color: #d9232d; font-size: 13px; margin-top: 10px; min-height: 18px; }
-header { display: flex; align-items: center; padding: 15px 30px; background: var(--card); border-bottom: 1px solid var(--line); }
-header h1 { font-size: 20px; margin: 0; font-family: "Raleway", sans-serif; color: var(--ac); flex: 1; }
-.controls, .filters { display: flex; gap: 15px; padding: 15px 30px; flex-wrap: wrap; align-items: flex-end; }
-.controls { background: var(--ac2); } .filters { background: var(--card); border-bottom: 2px solid var(--line); }
-.filters label { display: flex; flex-direction: column; gap: 5px; font-size: 12px; font-weight: 600; color: var(--mut); text-transform: uppercase; }
-input, select { padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; font-size: 13px; min-width: 140px; }
-button.btn-load { padding: 8px 16px; background: var(--ac); color: #fff; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; }
-main { padding: 20px 30px; } .wrap { max-height: 60vh; overflow: auto; background: var(--card); border-radius: 12px; box-shadow: var(--shadow); }
-table { border-collapse: collapse; width: 100%; white-space: nowrap; font-size: 12px; }
-th, td { padding: 8px 12px; border-bottom: 1px solid var(--line); border-right: 1px solid var(--line); text-align: left; }
-th { background: var(--ac); color: white; position: sticky; top: 0; z-index: 2; }
-td.sticky-col { position: sticky; left: 0; background: #fafafa; z-index: 1; font-weight: 600; } th.sticky-col { position: sticky; left: 0; z-index: 3; }
+/* TONE MÀU GREEN PANTONE VÀ SUPERELLIPSE */
+:root {
+  --bg: #f2f7f5;
+  --fg: #2b3d36;
+  --mut: #688478;
+  --card: #ffffff;
+  --line: #cddcd6;
+  --ac: #34645c; 
+  --ac2: #d6e5df; 
+  --ac-hover: #264a44;
+  --shadow: 0px 8px 24px rgba(52, 100, 92, 0.1);
+  --border-radius: 24px; 
+}
+@media(prefers-color-scheme:dark){
+  :root{--bg:#1a231f;--fg:#e6ebe8;--mut:#93a09a;--card:#212e29;--line:#2f4039;--ac:#72b075;--ac2:#263630;--shadow: 0px 5px 20px rgba(0,0,0,0.3);}
+}
+- { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 14px/1.6 "Open Sans", system-ui, sans-serif; transition: all 0.3s ease;}
+[hidden] { display: none !important; }
+button, select, input { font: inherit; color: inherit; transition: 0.3s; }
+button { cursor: pointer; border: 1px solid var(--line); background: var(--card); padding: 8px 18px; border-radius: 50px; font-family: "Raleway", sans-serif; font-weight: 600; font-size: 13px; }
+button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--ac); outline-offset: 1px; }
+button:hover { background: var(--line); transform: translateY(-1px); }
+button.pri { background: var(--ac); border-color: var(--ac); color: #fff; box-shadow: 0 4px 10px rgba(52, 100, 92, 0.2); }
+button.pri:hover { background: var(--ac-hover); border-color: var(--ac-hover); box-shadow: 0 6px 15px rgba(52, 100, 92, 0.3); }
+button.on { background: var(--ac); color: #fff; border-color: var(--ac); }
+button.on:hover { background: var(--ac-hover); color: #fff;}
 
-/* Styling for Promo Tags */
-.promo-group { display: inline-flex; align-items: center; gap: 4px; margin: 2px 0; background: #f8f9fa; border: 1px solid var(--line); padding: 2px 4px; border-radius: 6px; cursor: help; }
-.promo-tag { display: inline-block; padding: 3px 8px; border-radius: 4px; font-weight: bold; font-size: 11px; }
-.tag-pct { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
-.tag-foc { background: #fff3cd; color: #856404; border: 1px solid #ffeeba; }
-.tag-qty { background: #e2e3e5; color: #383d41; border: 1px solid #d6d8db; font-weight: 600; }
-.tag-warn { background: #fde5c5 !important; color: #d9232d !important; border-color: #f5c6cb !important; }
+input, select { padding: 10px 15px; border: 1px solid var(--line); border-radius: 16px; background: var(--bg); width: 100%; font-size: 14px; }
+input:focus, select:focus { border-color: var(--ac); background: var(--card); box-shadow: 0 0 5px rgba(52, 100, 92,0.2); outline: none; }
 
-.status-msg { margin-left: 15px; font-size: 13px; color: #d9232d; font-weight: bold; }
-#debugView { margin-top:20px; padding: 15px; background: #1e1e1e; color: #00ff00; border-radius: 8px; font-family: monospace; font-size: 12px; line-height: 1.6; }
+/* App Layout */
+header { display: flex; align-items: center; gap: 12px; padding: 15px 30px; border-bottom: 1px solid var(--line); flex-wrap: wrap; background: var(--card); box-shadow: 0 2px 15px rgba(0,0,0,0.05); }
+header h1 { font-size: 22px; margin: 0; flex: 1; font-family: "Raleway", sans-serif; font-weight: 700; color: var(--ac); }
+header h1::before { content: ''; display: inline-block; width: 4px; height: 20px; background: var(--ac); margin-right: 10px; vertical-align: middle; border-radius: 2px;}
 
-/* Bổ sung CSS cho Date Box, Freeze 4 cột và Tab Biểu đồ */
-.tag-date { background: #e7f1ff; color: #0c5460; border: 1px solid #b8daff; font-weight: 600; }
-td.sticky-c2, td.sticky-c4 { font-weight: 400; }
-.sticky-c4 { box-shadow: 2px 0 5px rgba(52, 100, 92, 0.12); }
-.tabs { display: flex; gap: 8px; margin-bottom: 14px; }
-.tab-btn { padding: 8px 18px; background: var(--card); color: var(--fg); border: 1px solid var(--line); border-radius: 8px; font-weight: 600; font-size: 13px; cursor: pointer; transition: all 0.15s ease; }
-.tab-btn:hover { background: var(--ac2); }
-.tab-btn.active { background: var(--ac); color: #fff; border-color: var(--ac); }
-.chart-wrap { padding: 20px; height: 60vh; min-height: 420px; position: relative; }
+.data-selector { display: flex; gap: 10px; padding: 15px 30px; border-bottom: 1px solid var(--line); flex-wrap: wrap; align-items: center; background: var(--ac2); }
+.filters { display: flex; gap: 15px; padding: 15px 30px; flex-wrap: wrap; background: var(--card); }
+.filters label { display: grid; gap: 5px; min-width: 170px; color: var(--mut); font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+
+/* TABS & SLIDER ANIMATION */
+.tabs-outer { display: flex; gap: 8px; padding: 10px 30px 0; border-bottom: 2px solid var(--line); background: var(--card); align-items: center; overflow-x: auto; position: relative; }
+.tabs { display: flex; gap: 8px; position: relative; padding: 0; border: none; background: transparent; }
+.tabs button { border: none !important; padding: 12px 20px; font-size: 14px; color: var(--mut); background: none; margin-bottom: 0; border-radius: 0; }
+.tabs button:hover { color: var(--ac); transform: none; background: none; }
+.tabs button.on { color: var(--ac); font-weight: 700; background: none; }
+.tab-slider { position: absolute; bottom: 0; left: 0; height: 3px; background-color: var(--ac); transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), width 0.3s cubic-bezier(0.4, 0, 0.2, 1); border-radius: 3px 3px 0 0; }
+
+main { padding: 24px 30px; background: var(--bg); min-height: calc(100vh - 200px); }
+
+/* BẢNG CHUNG & TIÊU ĐỀ CỐ ĐỊNH CÓ MÀU GREEN */
+.wrap { overflow-x: auto; overflow-y: auto; max-height: 70vh; border: none; border-radius: 16px; background: var(--card); box-shadow: var(--shadow); }
+.wrap table { border-collapse: collapse; width: 100%; white-space: nowrap; font-size: 11px; }
+.wrap th, .wrap td { padding: 4px 6px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.wrap th { background-color: var(--ac2) !important; color: var(--ac) !important; position: sticky; top: 0; z-index: 2; font-family: "Raleway", sans-serif; font-weight: 700; text-transform: uppercase; font-size: 11px; letter-spacing: 0.5px; box-shadow: 0 1px 0 var(--line); }
+.wrap tr:hover td { background: #fbfbfc; }
+td.n { text-align: right; font-variant-numeric: tabular-nums; font-weight: 500; }
+.neg { color: #d9232d; font-weight: 700; }
+
+/* BẢNG CURRENT INVENTORY - GIỮ LẠI MÀU SẮC RIÊNG CỦA CỘT HSD */
+.wrap th.hsd-30 { background-color: #d9232d !important; color: white !important; border:none; }
+.wrap th.hsd-50 { background-color: #fd7e14 !important; color: white !important; border:none;}
+.wrap th.hsd-60 { background-color: #ffc107 !important; color: #333 !important; border:none;}
+.wrap th.hsd-70 { background-color: #28a745 !important; color: white !important; border:none;}
+.wrap th.hsd-gt70 { background-color: #20c997 !important; color: white !important; border:none;}
+.wrap th.hsd-total { background-color: #343a40 !important; color: white !important; border:none;}
+.text-center { text-align: center !important; }
+
+/* Badges */
+.b { padding: 4px 10px; border-radius: 50px; font-size: 11px; border: none; display: inline-block; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+.ok { color: #155724; background: #d4edda; }
+.wt { color: #856404; background: #fff3cd; }
+.nr { color: #9c4321; background: #fde5c5; }
+.dp { color: #721c24; background: #f8d7da; }
+.ex { color: #fff; background: #d9232d; }
+
+.note { color: var(--mut); margin: 0 0 15px; font-size: 13px; }
+.empty { padding: 50px; text-align: center; color: var(--mut); font-size: 16px; font-style: italic; }
+
+.acc-btn { padding: 2px 8px; margin-right: 8px; border-radius: 8px; background: var(--ac2); border: none; color: var(--ac); font-family: monospace; font-weight: bold; cursor: pointer; transition: 0.2s; }
+.acc-btn:hover { background: var(--ac); color: white; transform: scale(1.1); }
+
+/* Animations */
+@keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+.animated-view { animation: fadeInUp 0.4s ease-out forwards; }
+
+
+/* ========================================================
+   CSS SAU ĐĂNG NHẬP & LAYOUT 65-35 CHO CURRENT INVENTORY
+   ======================================================== */
+body.logged-in { background: url('assets/img/hero-carousel/hero-carousel-1.png') no-repeat center center fixed !important; background-size: cover !important; }
+body.logged-in header { background: transparent !important; border-bottom: 1px solid rgba(255,255,255,0.3) !important; box-shadow: none !important; }
+body.logged-in header h1 { color: #fff !important; text-shadow: 1px 1px 3px rgba(0,0,0,0.5); }
+body.logged-in header button { background: rgba(255,255,255,0.2); color: #fff; border-color: rgba(255,255,255,0.5); }
+body.logged-in header button:hover { background: rgba(255,255,255,0.4); }
+body.logged-in header button.on { background: var(--ac); color: #fff; border-color: var(--ac); }
+
+body.logged-in .tabs-outer, body.logged-in main { background: var(--bg) !important; overflow-x: hidden; }
+.controls-wrapper { display: flex; flex-wrap: wrap; gap: 10px; background: var(--ac2) !important; align-items: center; justify-content: space-between; padding: 10px 20px; border-bottom: 1px solid var(--line); }
+.controls-wrapper .data-selector { border: none; padding: 0; background: transparent; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; flex: 1 1 auto; }
+.controls-wrapper .filters { border: none; padding: 0; background: transparent; display: flex; flex-wrap: wrap; gap: 10px; flex: 2 1 auto; justify-content: flex-end; }
+.controls-wrapper .filters label { flex: 1 1 90px; max-width: 140px; min-width: 90px; font-size: 11px; gap: 2px; }
+.controls-wrapper .filters input, .controls-wrapper .filters select { padding: 4px 6px; font-size: 12px; width: 100%; height: 30px; }
+
+/* FIX CANVAS BLOWOUT & GIỮ LAYOUT 65-35 CHO CURRENT INVENTORY */
+.inv-layout { display: flex; flex-wrap: nowrap; gap: 15px; align-items: stretch; width: 100%; height: 65vh; min-width: 0; }
+.inv-table-col { flex: 0 0 65%; max-width: 65%; min-width: 0; display: flex; flex-direction: column; height: 100%; }
+.inv-chart-col { flex: 1; min-width: 0; display: flex; flex-direction: column; height: 100%; }
+.inv-table-col .wrap { height: 100%; max-height: 100%; overflow-y: auto; } 
+
+.chart-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; width: 100%; height: 100%; }
+.chart-grid.single-chart { grid-template-columns: minmax(0, 1fr); }
+.chart-wrapper { display: flex; flex-direction: column; align-items: center; width: 100%; height: 100%; min-height: 0; min-width: 0; }
+.canvas-container { position: relative; width: 100%; flex: 1; min-height: 0; min-width: 0; }
 </style>
 </head>
 <body>
 
-<div id="login">
-  <div class="login-box">
-    <h2>Đăng nhập</h2>
-    <input type="email" id="em" placeholder="Email" autocomplete="username">
-    <input type="password" id="pw" placeholder="Mật khẩu" autocomplete="current-password">
-    <button id="btnLogin" onclick="doLogin()">Đăng nhập</button>
-    <div id="loginErr"></div>
+<section id="login" class="d-flex align-items-center justify-content-center" style="background: url('assets/img/hero-carousel/hero-carousel-1.png') no-repeat center center; background-size: cover; height: 100vh; position: relative;">
+  <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.6);"></div>
+  <div class="container position-relative" data-aos="fade-up" data-aos-delay="100">
+    <div class="row justify-content-center">
+      <div class="col-lg-4 col-md-6">
+        <div class="card p-4 shadow-lg border-0" style="background: rgba(255, 255, 255, 0.95); border-radius: 24px;">
+          <div class="text-center mb-2">
+            <img src="logo.png" alt="Logo" style="max-height: 60px;" onerror="this.style.display='none'">
+          </div>
+          <h2 class="text-center mb-1" style="font-family: 'Raleway', sans-serif; font-weight: 700; color: #34645c;" data-t="welcome">Chào mừng!</h2>
+          <p class="text-center mb-4" style="color: gray; font-size: 12px; margin-top: 0;" data-t="loginDesc">Vui lòng đăng nhập để tiếp tục xem báo cáo</p>
+          
+          <div class="mb-3">
+            <input id="em" type="email" class="form-control px-3 py-2" placeholder="Email" autocomplete="username">
+          </div>
+          <div class="mb-4">
+            <input id="pw" type="password" class="form-control px-3 py-2" placeholder="Password" autocomplete="current-password">
+          </div>
+          
+          <div class="d-grid">
+            <button class="btn btn-success py-2" id="btnLogin" style="background-color: #34645c; border-color: #34645c; border-radius: 50px; font-weight: 600; font-family: 'Raleway', sans-serif;" data-t="loginBtn">
+              Đăng nhập
+            </button>
+          </div>
+          <div class="err text-center mt-2" id="loginErr" style="color: #d9232d; font-size: 13px; min-height: 1.2em;"></div>
+        </div>
+      </div>
+    </div>
   </div>
-</div>
+</section>
 
 <div id="app" hidden>
-  <header><h1>Báo Cáo Chương Trình Khuyến Mãi (QAD)</h1><button onclick="logout()" style="background:transparent; border:1px solid var(--line); color:var(--fg); padding:5px 10px; border-radius:6px; cursor:pointer;">Đăng xuất</button></header>
-  <div class="controls"><button class="btn-load" id="btnLoad" onclick="loadAllData()">Tải & Xử lý Dữ liệu</button><span id="status" class="status-msg"></span></div>
-  <div class="filters">
-    <label>HQ <select id="fHQ"><option value="">Tất cả</option></select></label>
-    <label>Area <select id="fArea"><option value="">Tất cả</option></select></label>
-    <label>Province <select id="fProv"><option value="">Tất cả</option></select></label>
-    <label>Ngành hàng <select id="fLine"><option value="">Tất cả</option></select></label>
-    <label>Loại Khách Hàng <select id="fType"><option value="">Tất cả</option></select></label>
-    <label>Tên Khách Hàng <input type="text" id="fCusName" placeholder="Gõ tìm khách..."></label>
-    <label>Tên Sản Phẩm <input type="text" id="fProdName" placeholder="Gõ tìm sản phẩm..."></label>
+  <header>
+    <h1 id="ttl"></h1>
+    <button id="lvi" class="on">Vi</button><button id="len">En</button>
+    <button id="btnOut"></button>
+  </header>
+  
+  <div class="controls-wrapper">
+      <div class="data-selector" style="flex-direction: column; align-items: flex-start; border: none; padding: 0; background: transparent; flex: 1 1 auto; gap: 4px;">
+        <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; width:100%;">
+          <span style="font-weight:600;margin-right:8px;font-family:'Raleway',sans-serif;" data-t="selDate"></span>
+          <div id="folder-container" style="display:flex;gap:5px;flex-wrap:wrap"></div>
+          <button id="btnAddFolder" type="button" title="Thêm ngày" style="width: 32px; height: 32px; padding: 0; display: flex; align-items: center; justify-content: center; font-size: 18px;">+</button>
+          <button id="btnLoadData" class="pri" data-t="loadData" style="padding: 6px 12px;"></button>
+        </div>
+        <div id="dataStatus" style="font-size:12px; color:var(--mut); min-height: 18px; margin-left: 2px;"></div>
+      </div>
+
+      <div class="filters">
+        <label><span data-t="year"></span><select id="fYear"></select></label>
+        <label><span data-t="month"></span><select id="fMonth"></select></label>
+        <label><span data-t="loc"></span><select id="fLoc"></select></label>
+        <label><span data-t="line"></span><select id="fLine"></select></label>
+        <label><span data-t="prod"></span><input type="text" id="fProd" placeholder="Gõ tên SP..."></label>
+        <label><span data-t="cus"></span><input type="text" id="fCus" placeholder="Gõ tên khách..."></label>
+        <label><span data-t="warn"></span><select id="fWarn"></select></label>
+      </div>
   </div>
-  <main>
+  
+  <div class="tabs-outer">
     <div class="tabs">
-      <button class="tab-btn active" id="tabBtnTable" onclick="switchTab('table')">Bảng Promotion</button>
-      <button class="tab-btn" id="tabBtnChart" onclick="switchTab('chart')">Biểu đồ NET_SALES</button>
-      <button class="tab-btn" id="tabBtnQty" onclick="switchTab('qty')">Sản lượng hàng bán</button>
+      <button data-tab="inv" class="on"></button>
+      <button data-tab="sum"></button>
+      <button data-tab="det"></button>
+      <button data-tab="mt"></button>
+      <button data-tab="tt"></button>
+      <button data-tab="logic"></button>
+      <div class="tab-slider" id="tabSlider"></div>
     </div>
-    <div class="wrap" id="tableView"><div style="padding: 30px; text-align: center; color: var(--mut); font-style: italic;">Vui lòng nhấn "Tải & Xử lý Dữ liệu" để bắt đầu...</div></div>
-    <div class="wrap chart-wrap" id="chartView" hidden>
-      <canvas id="salesChart"></canvas>
-    </div>
-    <div class="wrap chart-wrap" id="qtyChartView" hidden>
-      <canvas id="qtyChart"></canvas>
-    </div>
-    <div id="debugView">Log Chẩn đoán đã sẵn sàng, hãy bấm nút tải dữ liệu...</div>
-  </main>
+    <span style="margin-left: auto; color: var(--mut); font-style: italic; white-space: nowrap;" data-t="unitTxt"></span>
+  </div>
+  
+  <main><div id="view"></div></main>
+
+  <footer style="text-align: center; padding: 15px; color: #666; font-size: 13px; background: transparent; border-top: 1px solid var(--line);" data-t="footerTxt">
+    Bản quyền thuộc về © Thai Corp International (Vietnam) Co., Ltd. Bảo lưu mọi quyền.
+  </footer>
 </div>
+
+<script src="assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+<script src="assets/vendor/aos/aos.js"></script>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-
 <script>
+/* ============ KHỞI TẠO HIỆU ỨNG ============ */
+AOS.init({ duration: 800, easing: 'ease-in-out', once: true, mirror: false });
+
+function updateTabSlider() {
+    const btn = document.querySelector('.tabs button.on');
+    const slider = document.getElementById('tabSlider');
+    if(btn && slider) {
+        slider.style.width = btn.offsetWidth + 'px';
+        slider.style.transform = `translateX(${btn.offsetLeft}px)`;
+    }
+}
+window.addEventListener('resize', updateTabSlider);
+
+/* ============ CẤU HÌNH ============ */
 const CFG = {
   url: 'https://didthuazwmuxddlxhkob.supabase.co',
   key: 'sb_publishable_qDGjgGQ06a5w8_DM903-UQ_cMEuI-lw',
-  bucket: 'qad', 
-  planUrl: 'https://script.google.com/macros/s/AKfycbyqGQoY8K6mCNxNq_sUjlzN-PdgH-DqnfKG-J15XGHAi2eJcIlQqtT5iszbaE0Sg7pLoQ/exec'
+  bucket: 'inventory',
+  files: { master:'master.xlsx', onhand:'onhand.xlsx', qad:'qad.xlsx', transit:'transit.xlsx' },
+  planUrl: 'https://script.google.com/macros/s/AKfycbyqGQoY8K6mCNxNq_sUjlzN-PdgH-DqnfKG-J15XGHAi2eJcIlQqtT5iszbaE0Sg7pLoQ/exec',
+  year: 2026, months: [9,10,11,12],
+  baseNoPlanUseQad: false
 };
 
-const sb = supabase.createClient(CFG.url, CFG.key);
-let GLOBAL_DATA = [];
-let GLOBAL_SALES = [];
-let MONTHS = [];
-let salesChartInstance = null;
-let qtyChartInstance = null;
+let CURRENT_YEAR = CFG.year;
+let ALL_FOLDERS = [];
+let SELECTED_FOLDERS = [];
+let LOGIC_RULES = []; 
 
-const $ = s => document.querySelector(s);
-let debugText = "";
-const logD = (msg) => { debugText += `> ${msg}<br>`; $('#debugView').innerHTML = debugText; console.log(msg); };
+const HARDCODED_LOGIC = [
+  { id: 'EMPTY',
+    vi: { cond: 'Batch_Closing_Stock = 0 AND Total_SKU_Closing_Stock >= 0', risk: 'Không', act: 'Tiếp tục duy trì kế hoạch bán hàng và xuất kho theo đúng chuẩn FIFO.' },
+    en: { cond: 'Batch_Closing_Stock = 0 AND Total_SKU_Closing_Stock >= 0', risk: 'None', act: 'Maintain sales plan and issue stock strictly by FIFO.' }
+  },
+  { id: 'SAFE',
+    vi: { cond: 'Total_SKU_Closing_Stock >= Safety_Stock AND %_Remaining_Shelf_Life >= 65%', risk: 'Không', act: 'Tiếp tục duy trì kế hoạch bán hàng và xuất kho theo đúng chuẩn FIFO.' },
+    en: { cond: 'Total_SKU_Closing_Stock >= Safety_Stock AND %_Remaining_Shelf_Life >= 65%', risk: 'None', act: 'Maintain sales plan and issue stock strictly by FIFO.' }
+  },
+  { id: 'NEAR',
+    vi: { cond: '30% <= %_Remaining_Shelf_Life < 50%', risk: 'Rủi ro hủy hàng hoặc phải chạy CTKM để clear tồn', act: 'Cần tính CTKM clear tồn sớm' },
+    en: { cond: '30% <= %_Remaining_Shelf_Life < 50%', risk: 'Risk of disposal or needing promo to clear stock', act: 'Plan early promo to clear stock' }
+  },
+  { id: 'DISPOSE',
+    vi: { cond: '10% <= %_Remaining_Shelf_Life < 30%', risk: 'Rủi ro hủy hàng hoặc phải chạy CTKM để clear tồn', act: 'Cần tính CTKM lớn xả tồn' },
+    en: { cond: '10% <= %_Remaining_Shelf_Life < 30%', risk: 'Risk of disposal or needing promo to clear stock', act: 'Plan major promo to clear stock' }
+  },
+  { id: 'EXPIRED',
+    vi: { cond: '%_Remaining_Shelf_Life <= 0% HOẶC Expiry_Date <= Current_Date', risk: 'Lô hàng đã chính thức hết HSD, không được phép lưu thông trên thị trường.', act: 'Cách ly Lô hàng chờ hủy' },
+    en: { cond: '%_Remaining_Shelf_Life <= 0% OR Expiry_Date <= Current_Date', risk: 'Batch officially expired, not allowed for market circulation.', act: 'Isolate batch for disposal' }
+  },
+  { id: 'SHORT',
+    vi: { cond: 'Total_SKU_Available_Stock < Total_SKU_Demand\\n(Tính tổng tất cả các Lô + In-Transit trong tháng)', risk: 'Thiếu hàng thực tế.\\nKhách hàng/Siêu thị sẽ lock code', act: 'Lên PO đặt hàng\\nCân chỉnh hàng hóa giữa các kênh và khách hàng' },
+    en: { cond: 'Total_SKU_Available_Stock < Total_SKU_Demand\\n(Sum of all Batches + In-Transit for the month)', risk: 'Actual shortage.\\nCustomers/Supermarkets will lock code', act: 'Issue PO\\nBalance goods across channels and customers' }
+  },
+  { id: 'BELOW',
+    vi: { cond: '0 < Total_SKU_Closing_Stock < Safety_Stock_Buffer\\nTồn kho tổng của SKU cuối tháng rơi xuống dưới mức dự phòng an toàn (< 2 tuần bán).', risk: 'Rất dễ thiếu hàng nếu Demand vọt lên hoặc PO về trễ.', act: 'Đẩy nhanh tiến độ giao hàng\\nLên PO đặt hàng nếu đã hết\\nCân chỉnh hàng hóa giữa các kênh' },
+    en: { cond: '0 < Total_SKU_Closing_Stock < Safety_Stock_Buffer\\nEnd-of-month total SKU stock falls below safety buffer (< 2 weeks of sales).', risk: 'High risk of shortage if Demand spikes or PO delays.', act: 'Accelerate delivery\\nIssue PO if out of stock\\nBalance goods across channels' }
+  },
+  { id: 'SHORT_MT',
+    vi: { cond: 'Total_SKU_Closing_Stock >= Demand NHƯNG MT_Qualified_Stock < MT_Demand\\nTổng kho SKU vẫn còn hàng (hoặc còn ở các Lô bị khóa MT HSD<60%),', risk: 'Thiếu hàng thực tế.\\nKhách hàng/Siêu thị sẽ lock code', act: 'Đẩy nhanh tiến độ giao hàng\\nLên PO đặt hàng nếu đã hết' },
+    en: { cond: 'Total_SKU_Closing_Stock >= Demand BUT MT_Qualified_Stock < MT_Demand\\nTotal SKU stock still available (or locked in MT Batches with Shelf Life <60%)', risk: 'Actual shortage.\\nCustomers/Supermarkets will lock code', act: 'Accelerate delivery\\nIssue PO if out of stock' }
+  },
+  { id: 'WATCH',
+    vi: { cond: '50% <= %_Remaining_Shelf_Life <= 65%', risk: 'Rủi ro dẫn đến bước Cận date (<50% HSD)', act: 'Yêu cầu tăng cường kế hoạch bán hàng' },
+    en: { cond: '50% <= %_Remaining_Shelf_Life <= 65%', risk: 'Risk of dropping to Near date (<50% Shelf Life)', act: 'Request to increase sales plan' }
+  },
+  { id: 'OVER',
+    vi: { cond: 'Total_SKU_Closing_Stock > Plan × 30% × Useful Life(month)', risk: 'Rủi ro tồn đọng hàng dẫn đến trạng thái Theo dõi (HSD 50–65%)', act: 'Yêu cầu tăng cường kế hoạch bán hàng và cân chỉnh lại PO đặt hàng cho lần kế tiếp' },
+    en: { cond: 'Total_SKU_Closing_Stock > Plan × 30% × Useful Life(month)', risk: 'Risk of stagnation leading to Watch status (Shelf Life 50-65%)', act: 'Request to increase sales plan and adjust PO for next time' }
+  }
+];
 
-const getCol = (row, regex) => {
-    if (!row) return undefined;
-    const key = Object.keys(row).find(k => regex.test(String(k).trim().replace(/\s+/g, ' ')));
-    return key ? row[key] : undefined;
+const T = {
+ vi: {
+  ttl: 'Báo cáo tổng hợp tồn kho', selDate: 'Chọn ngày:', loadData: 'Xác nhận tải', year: 'Năm báo cáo', line: 'Lọc ngành hàng', prod: 'Lọc tên sản phẩm', cus: 'Lọc khách hàng', month: 'Tháng báo cáo', warn: 'Cảnh báo', all: 'Tất cả',
+  sum: 'Form sum', det: 'Form detail', mt: 'Follow MT', tt: 'Follow TT', inv: 'Current inventory', logic: 'Logic',
+  out: 'Đăng xuất', loc: 'Kho', sku: 'SKU', prodT: 'Sản phẩm', lineC: 'Ngành', begin: 'Tồn đầu kỳ', tr: 'In transit', so: 'Sell out', end: 'Tồn cuối kỳ', cov: 'Coverday',
+  st: 'Trạng thái', lot: 'Trạng thái lô', skuSt: 'Trạng thái SKU', mnf: 'NSX', exp: 'HSD', hsd: '% HSD', qty: 'Tồn cuối lô', empty: 'Không có dữ liệu',
+  mon: 'Tháng', cond: 'Điều kiện logic', risk: 'Chi Tiết Rủi Ro Thực Tế', act: 'Hành Động', note: 'Ghi chú', wait: 'Xin chờ trong giây lát...', reqErr: 'Vui lòng chọn ít nhất 1 ngày!', dupErr: 'Không được chọn nhiều ngày trong cùng 1 tháng!', loaded: 'Đã tải dữ liệu thành công!',
+  loadingFolders: 'Đang lấy danh sách ngày...', lerr: 'Đăng nhập thất bại: ', est: 'HSD ước tính',
+  nSum: '- Sell out (Số thùng còn lại phải bán) = Sales plan (Kế hoạch bán hàng) - QAD (số lượng thực tế đã bán trong giai đoạn yêu cầu)', nDet: '',
+  unitTxt: 'Đơn vị tính: Thùng', mtNote: '- Lưu ý: Số lượng tại cột Actual bao gồm số lượng thực tế đã bán và hàng khuyến mãi/ tặng kèm dạng sản phẩm, không bao gồm chiết khấu/ giảm giá dạng %, tiền mặt trực tiếp trên hóa đơn).',
+  welcome: 'Chào mừng!', loginDesc: 'Vui lòng đăng nhập để tiếp tục xem báo cáo', loginBtn: 'Đăng nhập',
+  footerTxt: 'Bản quyền thuộc về © Thai Corp International (Vietnam) Co., Ltd. Bảo lưu mọi quyền.',
+  addDate: 'Thêm ngày', selDatePlaceholder: 'Chọn ngày',
+  mtOverview: 'Tổng quan tiến độ bán hàng', mtDetail: 'Xem chi tiết',
+  mtChartCusTitle: 'Tổng quan theo Khách hàng (Thùng)', mtChartLineTitle: 'Tiến độ theo Ngành hàng',
+  sold: 'Đã bán', remaining: 'Còn lại', pctAchieved: '% Đạt',
+  thWh: 'Kho', thProd: 'Sản phẩm (SKU - Tên)', thLine: 'Ngành hàng', thCus: 'Tên Khách hàng', thStart: 'Ngày bắt đầu', thEnd: 'Ngày kết thúc', thPlan: 'KH Bán hàng', thActual: 'Thực tế', thRem: 'Còn lại', thTotal: 'Tổng cộng',
+  logicNote: '<strong style="display:block; margin-bottom:8px;">Về trường hợp Tồn kho thực tế (on hand) lệch so với Tồn cuối kỳ trước:</strong><ul style="margin:0; padding-left:20px;"><li style="margin-bottom:6px;"><strong>Trong thực tế vận hành:</strong> Sự chênh lệch này thường do các nguyên nhân như hao hụt, hàng hỏng/vỡ, xuất/nhập nhầm... Cần kiểm kê lại để tìm nguyên nhân và thực hiện bút toán điều chỉnh.</li><li><strong>Trong công cụ báo cáo này:</strong> File on hand được xem là nguồn sự thật tuyệt đối (Source of Truth) tại thời điểm báo cáo...</li></ul>',
+  remMonths: 'Số tháng còn lại', qtyCartons: 'Số lượng thùng', qtyCartonsScale: 'Số lượng (thùng)', monthsUse: 'Số tháng SD', carton: 'thùng', subtotal: 'TỔNG CỘNG', date: 'Date'
+ },
+ en: {
+  ttl: 'Inventory Summary Report', selDate: 'Select date:', loadData: 'Load Data', year: 'Report year', line: 'Filter line', prod: 'Filter product name', cus: 'Filter customer', month: 'Report month', warn: 'Warning', all: 'All',
+  sum: 'Form sum', det: 'Form detail', mt: 'Follow MT', tt: 'Follow TT', inv: 'Current inventory', logic: 'Logic',
+  out: 'Log out', loc: 'Warehouse', sku: 'SKU', prodT: 'Product', lineC: 'Line', begin: 'Opening stock', tr: 'In transit', so: 'Sell out', end: 'Ending inventory', cov: 'Coverday',
+  st: 'Status', lot: 'Status lot', skuSt: 'Status', mnf: 'MNF', exp: 'EXP', hsd: '% Shelf-life', qty: 'Lot ending', empty: 'No data',
+  mon: 'Month', cond: 'Logic Condition', risk: 'Risk Details', act: 'Action', note: 'Note', wait: 'Please wait...', reqErr: 'Please select at least 1 date!', dupErr: 'Cannot select multiple dates in same month!', loaded: 'Data loaded successfully!',
+  loadingFolders: 'Fetching dates...', lerr: 'Login failed: ', est: 'Estimated EXP',
+  nSum: '- Sell out (Remaining cartons to sell) = Sales plan - QAD (actual sold quantity in the requested period)', nDet: '',
+  unitTxt: 'Unit: Carton', mtNote: '- Note: The quantity in the Actual column includes the actual sold quantity and promotional/free items in product form, excluding % discounts or direct cash deductions on invoices.',
+  welcome: 'Welcome!', loginDesc: 'Please login to continue viewing the report', loginBtn: 'Login',
+  footerTxt: 'Copyright © Thai Corp International (Vietnam) Co., Ltd. All rights reserved.',
+  addDate: 'Add date', selDatePlaceholder: 'Select date',
+  mtOverview: 'Sales Progress Overview', mtDetail: 'View details',
+  mtChartCusTitle: 'Overview by Customer (Cartons)', mtChartLineTitle: 'Progress by Line',
+  sold: 'Sold', remaining: 'Remaining', pctAchieved: '% Achieved',
+  thWh: 'Warehouse', thProd: 'Product (SKU - Name)', thLine: 'Line', thCus: 'Customer Name', thStart: 'Start date', thEnd: 'End date', thPlan: 'Sale Plan', thActual: 'Actual', thRem: 'Remaining', thTotal: 'Total',
+  logicNote: '<strong style="display:block; margin-bottom:8px;">Regarding the case where actual inventory (on hand) deviates from the previous Ending Inventory:</strong><ul style="margin:0; padding-left:20px;"><li style="margin-bottom:6px;"><strong>In actual operations:</strong> This discrepancy is usually due to shrinkage, damaged/broken goods, wrong import/export... Inventory count is needed to find the root cause and make adjustment entries.</li><li><strong>In this reporting tool:</strong> The on hand file is considered the Single Source of Truth at the time of reporting...</li></ul>',
+  remMonths: 'Remaining months', qtyCartons: 'Carton quantity', qtyCartonsScale: 'Quantity (cartons)', monthsUse: 'Shelf life (months)', carton: 'cartons', subtotal: 'SUBTOTAL', date: 'Date'
+ }
 };
 
-const parseNum = v => (v == null || v === '') ? 0 : (parseFloat(String(v).replace(/[,\s]/g, '')) || 0);
-const cleanSku = v => String(v ?? '').trim().replace(/-01$/, '');
+const ST = {
+ SAFE:['An toàn','Safe','ok', 'Không', 'Duy trì kế hoạch bán hàng', 'None', 'Maintain sales plan'],
+ WATCH:['Theo dõi (50–65%)','Watch (50–65%)','wt', 'Rủi ro Cận date', 'Tăng cường kế hoạch', 'Risk of Near Expiry', 'Increase sales plan'],
+ NEAR:['Cận date (<50%)','Near (<50%)','nr', 'Rủi ro hủy hàng', 'Chạy CTKM', 'Risk of disposal', 'Run promotion'],
+ DISPOSE:['Hủy hàng (<30%)','Dispose (<30%)','dp', 'Rủi ro hủy hàng', 'CTKM xả tồn', 'Risk of disposal', 'Big promotion'],
+ EXPIRED:['Hết hạn SD','Expired','ex', 'Hàng hết HSD', 'Cách ly chờ hủy', 'Expired batch', 'Isolate for disposal'],
+ SHORT:['Thiếu hàng','Out of stock','ex', 'Thiếu hàng thực tế', 'Lên PO', 'Actual shortage', 'Issue PO'],
+ SHORT_MT:['Thiếu kênh MT','MT shortage','dp', 'Thiếu hàng thực tế', 'Đẩy giao hàng', 'Actual shortage', 'Accelerate delivery'],
+ BELOW:['Dưới an toàn','Below safety','nr', 'Rất dễ thiếu hàng', 'Đẩy giao hàng', 'High risk of shortage', 'Accelerate delivery'],
+ OVER:['Vượt nhu cầu','Over demand','wt', 'Rủi ro tồn đọng', 'Tăng kế hoạch', 'Risk of stagnation', 'Increase sales plan'],
+ EMPTY:['Đã xuất hết','Out of batch','ok', 'Không', 'Duy trì', 'None', 'Maintain']
+};
+
+/* ============ TIỆN ÍCH ============ */
+const $= s => document.querySelector(s),$$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* FORMAT SỐ THEO CHUẨN QUỐC TẾ - THÔNG MINH THEO TAB */
+const fmt = (n) => {
+    if (n == null) return '—';
+    if (tab === 'mt' || tab === 'tt') {
+        return Math.round(n).toLocaleString('en-US'); // Số nguyên cho MT, TT
+    }
+    return (Math.round(n * 10) / 10).toLocaleString('en-US'); // Giữ 1 thập phân cho các tab khác
+};
+
+const MN = ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
+let lang = 'vi', sb = null, DB = null, tab = 'inv'; 
+
+const pick = (r, re) => { 
+  if (!r) return undefined;
+  const k = Object.keys(r).find(k => re.test(String(k).trim().replace(/\s+/g, ' '))); 
+  return k ? r[k] : undefined; 
+};
+
 const day = ms => Math.floor(ms / 864e5) * 864e5;
-const gcd = (a, b) => b === 0 ? a : gcd(b, a % b);
+const addMonths = (ms, n) => { const d = new Date(ms); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + n, d.getUTCDate()); };
 
-// Parse và format Invoice Date từ cột B của QAD
-const parseInvDate = (val) => {
-    if (val === null || val === undefined || val === '') return null;
-    if (val instanceof Date && !isNaN(val.getTime())) {
-        // Xử lý lệch giây nhỏ của Excel/SheetJS (ví dụ 23:59:50)
-        const adjusted = (val.getHours() === 23 && val.getMinutes() >= 50)
-            ? new Date(val.getTime() + 600000)
-            : val;
-        return new Date(adjusted.getFullYear(), adjusted.getMonth(), adjusted.getDate()).getTime();
-    }
-    if (typeof val === 'number' && val > 20000) {
-        const d = new Date(Math.round((val - 25569) * 86400 * 1000));
-        return new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()).getTime();
-    }
-    const s = String(val).trim();
-    const dmy = s.match(/^(\d{1,2})[\/\-\.](\d{1,2})[\/\-\.](\d{2,4})$/);
-    if (dmy) {
-        let y = parseInt(dmy[3], 10);
-        if (y < 100) y += 2000;
-        return new Date(y, parseInt(dmy[2], 10) - 1, parseInt(dmy[1], 10)).getTime();
-    }
-    const ymd = s.match(/^(\d{4})[\/\-\.](\d{1,2})[\/\-\.](\d{1,2})/);
-    if (ymd) {
-        return new Date(parseInt(ymd[1], 10), parseInt(ymd[2], 10) - 1, parseInt(ymd[3], 10)).getTime();
-    }
-    const parsed = Date.parse(s);
-    if (!isNaN(parsed)) {
-        const d = new Date(parsed);
-        return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
-    }
-    return null;
-};
-
-const fmtDate = (ms) => {
-    if (!ms) return '';
-    const d = new Date(ms);
-    const dd = String(d.getDate()).padStart(2, '0');
-    const mm = String(d.getMonth() + 1).padStart(2, '0');
-    const yyyy = d.getFullYear();
-    return `${dd}/${mm}/${yyyy}`;
-};
-
-const extractWeight = (name) => {
-    let nUpper = String(name).toUpperCase();
-    let subBrand = "";
-    if (nUpper.includes('SENBEI')) subBrand = "SENBEI_";
-    else if (nUpper.includes('SNOWY')) subBrand = "SNOWY_";
-
-    const vTypeMatch = nUpper.match(/\b(FV|BV|AV)\b/);
-    if (vTypeMatch) {
-        subBrand += vTypeMatch[1] + "_"; 
-    }
-
-    const match = name.match(/(\d+(?:\.\d+)?\s*(?:\+\s*\d+(?:\.\d+)?)?\s*k?g(?:r)?)/i);
-    let weight = match ? match[0].toLowerCase().replace(/\s/g, '') : 'default';
-    return subBrand + weight;
-};
-
-$('#pw').addEventListener('keydown', e => { if(e.key === 'Enter') doLogin(); });
-async function doLogin() {
-  $('#loginErr').textContent = "Đang đăng nhập..."; $('#btnLogin').disabled = true;
-  try {
-    const { error } = await sb.auth.signInWithPassword({ email: $('#em').value.trim(), password: $('#pw').value });
-    if (error) throw error; $('#login').hidden = true; $('#app').hidden = false;
-  } catch(e) { $('#loginErr').textContent = "Lỗi: " + e.message; } finally { $('#btnLogin').disabled = false; }
+function parseExcelDate(v) {
+  if (v == null || v === '') return null;
+  if (v instanceof Date) return isNaN(v) ? null : Date.UTC(v.getUTCFullYear(), v.getUTCMonth(), v.getUTCDate());
+  if (typeof v === 'number') return v > 1e10 ? day(v) : day(Math.round((v - 25569) * 864e5));
+  
+  const s = String(v).trim();
+  let m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (m) return Date.UTC(+m[1], +m[2] - 1, +m[3]);
+  
+  m = s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})$/);
+  if (m) {
+    let y = +m[3] < 100 ? 2000 + +m[3] : +m[3];
+    if (+m[1] > 12) return Date.UTC(y, +m[2] - 1, +m[1]);
+    return Date.UTC(y, +m[1] - 1, +m[2]);
+  }
+  
+  m = s.match(/^(\d{1,2})[\/\-.\s]([a-zA-Z]{3})(?:[\/\-.\s](\d{2,4}))?$/);
+  if (m) {
+    const monthStr = m[2].toLowerCase(), monthIdx = MN.findIndex(mn => monthStr.startsWith(mn));
+    if (monthIdx >= 0) { const yr = m[3] ? (+m[3] < 100 ? 2000 + +m[3] : +m[3]) : CURRENT_YEAR; return Date.UTC(yr, monthIdx, +m[1]); }
+  }
+  const t = Date.parse(s); return isNaN(t) ? null : day(t);
 }
-async function logout() { await sb.auth.signOut(); location.reload(); }
 
-function switchTab(tab) {
-  const isTable = tab === 'table';
-  const isChart = tab === 'chart';
-  const isQty = tab === 'qty';
-  $('#tableView').hidden = !isTable;
-  $('#chartView').hidden = !isChart;
-  $('#qtyChartView').hidden = !isQty;
-  $('#tabBtnTable').classList.toggle('active', isTable);
-  $('#tabBtnChart').classList.toggle('active', isChart);
-  $('#tabBtnQty').classList.toggle('active', isQty);
-  if (isTable) {
-    applyStickyColumns();
-  } else if (isChart) {
-    renderChart();
-  } else if (isQty) {
-    renderQtyChart();
+const monthOf = ms => new Date(ms).getUTCMonth() + 1;
+function parseMonth(v) {
+  if (v instanceof Date || (typeof v === 'number' && v > 100)) { const t = parseExcelDate(v); return t ? monthOf(t) : null; }
+  const s = String(v ?? '').trim().toLowerCase(), i = MN.findIndex(m => s.startsWith(m));
+  return i >= 0 ? i + 1 : (+s.replace(/\D/g, '') || null);
+}
+
+function parseDirectShelfLife(v) {
+  if (v == null || v === '') return null;
+  let num = parseFloat(String(v).replace('%', '').trim());
+  if (isNaN(num)) return null;
+  if (num > 0 && num <= 1.2 && typeof v === 'number') num *= 100;
+  return num;
+}
+
+function normLoc(v) {
+  const s = String(v ?? '').trim().toLowerCase();
+  if (['11001', 'hcmc', 'hcm', 'south', 'miền nam', 'mn', 'ho chi minh', 'hồ chí minh'].includes(s)) return 'South';
+  if (['15001', 'hanoi', 'hn', 'north', 'miền bắc', 'mb', 'ha noi', 'hà nội'].includes(s)) return 'North';
+  return String(v ?? '').trim();
+}
+
+function getLoc(r) {
+  let loc = r["Warehouse"] ?? r["Location"] ?? r["HQ"] ?? pick(r, /warehouse|location|kho|vùng|miền|branch|region|loc|hq/i);
+  if (!loc || String(loc).trim() === "") {
+    const val = Object.values(r).find(v => {
+      const s = String(v ?? "").trim().toLowerCase();
+      return ["11001", "hcmc", "hcm", "south", "miền nam", "mn", "15001", "hanoi", "hn", "north", "miền bắc", "mb"].includes(s);
+    });
+    if (val) loc = val;
+  }
+  return normLoc(loc);
+}
+const cleanSku = v => String(v ?? '').trim().replace(/-01$/, '');
+const skipSku = s => { if (!s) return true; const up = String(s).toUpperCase(); return up.startsWith('CKCT') || up.startsWith('MD') || up.startsWith('QD'); };
+
+/* ============ CHUẨN HÓA DỮ LIỆU THÔ ============ */
+function normalize(raw) {
+  const master = new Map();
+  raw.master.forEach(r => {
+    const code = cleanSku(pick(r, /item.*code|sku/i)); if (!code) return;
+    master.set(code, {
+      name: String(pick(r, /^(tên hh|ten hh|description)/i) ?? '').trim(),
+      line: 'Snack', life: +pick(r, /useful life/i) || 0,
+      ea: { 1: +pick(r, /^ea qty #1/i) || 1, 2: +pick(r, /^ea qty #2/i) || 1, 3: +pick(r, /^ea qty #3/i) || 1 }
+    });
+  });
+
+  const skuList = Array.isArray(raw.sku) ? raw.sku : [];
+  skuList.forEach(r => {
+    const code = cleanSku(pick(r, /item number|sku/i)); if (!code) return;
+    const name = String(pick(r, /^(tên|name|desc|product)/i) || Object.values(r)[1] || '').trim();
+    if (master.has(code)) { if (name) master.get(code).name = name; } 
+    else master.set(code, { name, line: 'Snack', life: 0, ea: {1:1,2:1,3:1} });
+  });
+
+  const unitMap = {};
+  (raw.unit || []).forEach(r => { unitMap[String(pick(r, /^(unit|đơn vị|mã)/i) ?? Object.values(r)[0]).trim().toUpperCase()] = String(pick(r, /ea qty type/i) ?? ''); });
+  const eaLevel = u => { const t = unitMap[u] || ''; return /3|cn|can/i.test(t) ? 3 : /2|pack/i.test(t) ? 2 : 1; };
+
+  const custypeMap = {};
+  (raw.custype || []).forEach(r => {
+    const keys = Object.keys(r);
+    if (keys.length >= 2) {
+      const qadType = String(r[keys[0]]).trim().toUpperCase();
+      const planCustomer = String(r[keys[1]]).trim();
+      if (qadType) { custypeMap[qadType] = planCustomer; }
+    }
+  });
+
+  const G = new Map();
+  const grp = (loc, sku) => {
+    const k = loc + '|' + sku;
+    if (!G.has(k)) G.set(k, { loc, sku, line: 'Snack', oh: [], tr: [], plan: {}, mtPlan: {}, qad: {}, mtQad: {}, planDetails: [], qadByCus: {}, transactions: [] });
+    return G.get(k);
+  };
+  const life = s => master.get(s)?.life || 0;
+
+  raw.onhand.forEach(r => {
+    const sku = cleanSku(r['SKU_Code'] ?? r['SKU Code'] ?? pick(r, /sku/i));
+    const loc = getLoc(r);
+    const qty = +(r['Q.ty On-Hand'] ?? r['Qty On-Hand'] ?? r['Qty On Hand'] ?? pick(r, /qty|on.*hand|tồn/i)) || 0;
+    
+    if (skipSku(sku) || !qty) return;
+    const g = grp(loc, sku);
+    if (!g.fallbackName) g.fallbackName = String(r['Sort Name'] ?? pick(r, /sort.*name|tên/i) ?? '').trim();
+    const exp = parseExcelDate(r['Expiry Date'] ?? r['ExpiryDate'] ?? pick(r, /expiry|exp|hsd/i));
+    let mnf = parseExcelDate(r['MNF Date'] ?? r['MNFDate'] ?? pick(r, /mnf|mfg|nsx/i));
+    let slDirect = parseDirectShelfLife(r['Shelf-life'] ?? r['Shelf life'] ?? pick(r, /shelf.*life/i));
+
+    if (!mnf && exp && life(sku)) mnf = addMonths(exp, -life(sku));
+    g.oh.push({ exp, mnf, qty, est: false, slDirect });
+  });
+
+  raw.transit.forEach(r => {
+    const sku = cleanSku(r['Item Code_QAD'] ?? pick(r, /item.*code|sku/i));
+    const loc = getLoc(r);
+    const qty = +(r['In transit_Qty'] ?? pick(r, /transit|số lượng|qty/i)) || 0;
+    const eta = parseExcelDate(r['ETA_Date'] ?? pick(r, /eta/i));
+    if (skipSku(sku) || !qty || !eta) return;
+    const g = grp(loc, sku); let exp = parseExcelDate(r['Expiry_Date'] ?? pick(r, /expiry|exp/i)), est = false;
+    let slDirect = parseDirectShelfLife(r['Shelf-life'] ?? r['Shelf life'] ?? pick(r, /shelf.*life/i));
+
+    if (!exp && life(sku)) { exp = addMonths(eta, life(sku)); est = true; }
+    const mnf = exp && life(sku) ? addMonths(exp, -life(sku)) : null;
+    g.tr.push({ exp, mnf, qty, est, m: monthOf(eta), slDirect });
+  });
+
+  const plans = Array.isArray(raw.plan) ? raw.plan : (raw.plan?.salesplan || raw.plan?.data || []);
+  plans.forEach(r => {
+    const sku = cleanSku(r['SKU_Code'] ?? pick(r, /sku/i));
+    const m = parseMonth(r['Month'] ?? pick(r, /month|tháng/i));
+    const q = +(r['Sell Plan'] ?? pick(r, /sell.*plan|plan/i)) || 0;
+    if (skipSku(sku) || !m) return;
+    const g = grp(getLoc(r), sku);
+    g.plan[m] = (g.plan[m] || 0) + q;
+    
+    const chnl = String(r['Channel'] ?? pick(r, /channel|kênh/i) ?? '').trim();
+    if (/^mt$/i.test(chnl)) g.mtPlan[m] = (g.mtPlan[m] || 0) + q;
+    
+    g.planDetails.push({
+        m: m, channel: chnl,
+        customer: String(r['Customers'] ?? pick(r, /customer|khách/i) ?? '').trim(),
+        start: parseExcelDate(r['Starting date'] ?? pick(r, /start|bắt/i)),
+        end: parseExcelDate(r['Ending date'] ?? pick(r, /end|kết/i)),
+        plan: q
+    });
+  });
+
+  raw.qad.forEach(r => {
+    const sku = cleanSku(r['Item Number'] ?? pick(r, /item.*number|mã/i));
+    const t = parseExcelDate(r['Invoice Date'] ?? pick(r, /invoice.*date|ngày/i));
+    const q = +(r['Qty Invoiced'] ?? pick(r, /qty.*invoiced|số lượng/i)) || 0;
+    if (skipSku(sku) || !t) return;
+    
+    const m = master.get(sku), u = String(r['Unit of Measure'] ?? pick(r, /unit|đơn vị/i) ?? '').trim().toUpperCase();
+    const ctn = m ? q / (m.ea[eaLevel(u)] || 1) : q;
+    const mo = monthOf(t);
+    const loc = getLoc(r);
+    const g = grp(loc, sku);
+    g.qad[mo] = (g.qad[mo] || 0) + ctn;
+    
+    const keyCus = String(r['Key Cus'] ?? r['Customer Name'] ?? r['Customer'] ?? pick(r, /key.*cus|khách|customer/i) ?? '').trim();
+    const chnlQad = String(r['Channel'] ?? pick(r, /channel|kênh/i) ?? '').trim();
+    const cusType = String(r['Customer Type'] ?? pick(r, /customer.*type|loại/i) ?? '').trim();
+
+    // BỎ QUA TẤT CẢ KHÁCH HÀNG KHÔNG PHẢI LÀ MODERN TRADE KHI PHÂN TÍCH KHÁCH HÀNG (MT/TT)
+    const upperCusType = cusType.toUpperCase();
+    let isModernTrade = upperCusType.startsWith('MODERN TRADE');
+    
+    if (!isModernTrade && !upperCusType.includes('TRADITIONAL')) {
+        return; 
+    }
+
+    const mappedPlanCustomer = custypeMap[upperCusType];
+    const finalCus = mappedPlanCustomer || keyCus; 
+    
+    g.qadByCus[mo] = g.qadByCus[mo] || {};
+    g.qadByCus[mo][finalCus] = (g.qadByCus[mo][finalCus] || 0) + ctn;
+    
+    // Ghi lại loại gốc để lọc ở bước sau
+    g.transactions.push({ date: t, customer: finalCus, qty: ctn, originalType: upperCusType });
+    
+    if (/^mt$/i.test(keyCus) || /^mt$/i.test(chnlQad)) g.mtQad[mo] = (g.mtQad[mo] || 0) + ctn;
+  });
+
+  G.forEach(g => { 
+    const m = master.get(g.sku); 
+    g.name = (m && m.name) ? m.name : (g.fallbackName || g.sku);
+    g.life = m ? m.life : 0;
+    
+    const rawN = String(g.name).toLowerCase();
+    if(rawN.includes('vermicelli') || rawN.includes('double dragon')) g.line = 'Vermicelli';
+    else if(rawN.includes('mix')) g.line = 'MIX';
+    else if(rawN.includes('biteez')) g.line = 'BiteeZ';
+    else if(rawN.includes('yappy')) g.line = 'Yappy';
+    else if(rawN.includes('partee')) g.line = 'ParteeZ';
+    else g.line = 'Other';
+  });
+  
+  return [...G.values()].filter(g => /mix|biteez|parteez|yappy|vermicelli|double dragon/i.test(String(g.name)));
+}
+
+/* ============ TÍNH TOÁN ============ */
+const remain = (plan, qad, m) => plan[m] != null ? (qad[m] != null ? Math.max(plan[m] - qad[m], 0) : plan[m]) : (qad[m] || 0);
+const sum = a => a.reduce((s, x) => s + x.qty, 0);
+function lotStatus(h) { return h == null ? '' : h <= 0 ? 'EXPIRED' : h < 30 ? 'DISPOSE' : h < 50 ? 'NEAR' : h < 65 ? 'WATCH' : 'SAFE'; }
+
+function compute(M, lineFilter, nameFilterStr, locFilter, cusFilterStr) {
+  const end = Date.UTC(CURRENT_YEAR, M, 0), days = new Date(end).getUTCDate(), out = [];
+  const nameRe = nameFilterStr ? new RegExp(nameFilterStr, 'i') : null;
+  let fLineStr = lineFilter;
+  if (fLineStr && fLineStr.toLowerCase() === 'vermicelli') fLineStr = 'vermicelli|double dragon';
+  const lineRe = fLineStr && fLineStr !== 'ALL' ? new RegExp(fLineStr, 'i') : null;
+  const locRe = locFilter && locFilter !== 'ALL' ? new RegExp('^' + locFilter + '$', 'i') : null;
+  const cusRe = cusFilterStr ? new RegExp(cusFilterStr, 'i') : null;
+
+  const sortedSelected = [...SELECTED_FOLDERS].sort((a, b) => (a.y - b.y) || (a.m - b.m) || (a.d - b.d));
+  const baseMonth = sortedSelected.length > 0 ? sortedSelected[0].m : CFG.months[0];
+  const calcMonths = CFG.months.filter(m => m >= baseMonth && m <= M);
+
+  DB.forEach(g => {
+    if (locRe && !locRe.test(String(g.loc || ''))) return;
+    if (lineRe && !lineRe.test(String(g.name || ''))) return;
+    if (nameRe && !nameRe.test(String(g.name || ''))) return;
+    if (cusRe) {
+        const hasCusPlan = g.planDetails.some(p => cusRe.test(String(p.customer || p.channel)));
+        const hasCusTx = g.transactions.some(tx => cusRe.test(String(tx.customer)));
+        if (!hasCusPlan && !hasCusTx) return;
+    }
+    
+    let lots = g.oh.map(l => ({ ...l })), deficit = 0, R = null;
+    const latestFolder = sortedSelected.length > 0 ? sortedSelected[sortedSelected.length - 1] : null;
+    
+    calcMonths.forEach(m => {
+      const begin = sum(lots) - deficit, inn = g.tr.filter(t => t.m === m);
+      inn.forEach(t => lots.push({ ...t }));
+      lots.sort((a, b) => (a.exp ?? 9e15) - (b.exp ?? 9e15));                  
+      
+      let so = 0;
+      const eomMonth = SELECTED_FOLDERS.find(f => f.m === m && f.isEOM && f.y === CURRENT_YEAR);
+      if (eomMonth) { so = 0; } 
+      else if (latestFolder && m > latestFolder.m) { so = g.plan[m] || 0; } 
+      else { so = (m === baseMonth && g.plan[m] == null && !CFG.baseNoPlanUseQad) ? 0 : remain(g.plan, g.qad, m); }
+
+      let rem = so + deficit;
+      for (const l of lots) { if (rem <= 0) break; const t = Math.min(l.qty, rem); l.qty -= t; rem -= t; }
+      deficit = rem;
+      R = { begin, tr: sum(inn), so, ending: sum(lots) - deficit };
+    });
+    
+    if (!R) return;
+    const isFutureM = latestFolder && M > latestFolder.m;
+    const mtDem = isFutureM ? (g.mtPlan[M] || 0) : remain(g.mtPlan, g.mtQad, M);
+    const totalDem = R.so;
+    const dl = lots.filter(l => l.qty > 0).map(l => { const h = l.slDirect != null ? l.slDirect : null; return { ...l, h, st: lotStatus(h) }; });
+    const invLots = [...g.oh, ...g.tr.filter(t => t.m <= M)].map(l => { const h = l.slDirect != null ? l.slDirect : null; return { ...l, h }; });
+
+    const mtQual = dl.filter(l => l.h != null && l.h >= 60).reduce((s, l) => s + l.qty, 0);
+    const limit = g.plan[M] > 0 && g.life ? g.plan[M] * 0.3 * g.life : null;
+    let sku = '';
+    if (R.ending < 0) sku = 'SHORT';
+    else if (R.ending >= totalDem && mtQual < mtDem) sku = 'SHORT_MT';
+    else if (R.so > 0 && R.ending < R.so / days * 14) sku = 'BELOW';
+    else if (limit != null && R.ending > limit) sku = 'OVER';
+    
+    const isReportingMonthEOM = SELECTED_FOLDERS.some(f => f.m === M && f.isEOM && f.y === CURRENT_YEAR);
+    const covDem = isReportingMonthEOM ? (g.qad[M] || 0) : (g.plan[M] || 0);
+    const cov = R.ending < 0 ? 0 : (covDem > 0 ? (R.ending / covDem) * days : null);
+    
+    out.push({ ...R, g, days, cov, sku, lots: dl, invLots, mtQual, mtDem });
+  });
+  return out.sort((a, b) => (a.g.loc + a.g.sku).localeCompare(b.g.loc + b.g.sku));
+}
+
+/* ============ HIỂN THỊ ============ */
+const tt = k => T[lang][k] || k;
+const badge = c => c && ST[c] ? `<span class="b ${ST[c][2]}">${esc(ST[c][lang === 'vi' ? 0 : 1])}</span>` : '—';
+const th = (...k) => `<tr>${k.map(x => `<th>${esc(tt(x))}</th>`).join('')}</tr>`;
+const num = (v, neg) => `<td class="n ${neg && v < 0 ? 'neg' : ''}">${fmt(v)}</td>`;
+
+function passWarn(w, skuSt, lotSts) {
+  if (w === 'ALL') return true;
+  return skuSt === w || lotSts.includes(w) || (w === 'SAFE' && !skuSt && lotSts.every(s => s === 'SAFE'));
+}
+let lastFilterKey = '';
+let cachedRows = [];
+
+window.myCharts = window.myCharts || {};
+window.chartState = {};
+window.myMtCharts = window.myMtCharts || [];
+
+window.drawChart = function(lineKey) {
+    if (!window.chartState || !window.chartState[lineKey]) return;
+    let state = window.chartState[lineKey];
+    let cvs = document.getElementById('donutChart' + state.idx);
+    if (!cvs) return;
+    let ctx = cvs.getContext('2d');
+    if (window.myCharts[lineKey]) { window.myCharts[lineKey].destroy(); }
+    
+    if (state.activeRowIdx != null && state.rows[state.activeRowIdx]) {
+        let rowData = state.rows[state.activeRowIdx];
+        let labels = rowData.lots.map(l => l.date); 
+        let monthsData = rowData.lots.map(l => l.diff); 
+        let qtysData = rowData.lots.map(l => l.qty); 
+        let bgColors = rowData.lots.map(l => l.color);
+        
+        window.myCharts[lineKey] = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [
+                    { type: 'line', label: tt('remMonths'), data: monthsData, borderColor: '#fd7e14', backgroundColor: '#fd7e14', borderWidth: 2, pointRadius: 4, xAxisID: 'xTop', fill: false },
+                    { type: 'bar', label: tt('qtyCartons'), data: qtysData, backgroundColor: bgColors, borderRadius: 8, xAxisID: 'xBottom' }
+                ]
+            },
+            options: {
+                indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: true, position: 'bottom', labels: { boxWidth: 12, font: {size: 10} } },
+                    title: { display: true, text: rowData.name, font: {size: 11}, padding: {bottom: 10} },
+                    tooltip: { callbacks: { label: function(c) { if (c.datasetIndex === 0) return ` ${tt('remMonths')}: ${c.raw}`; return ` ${tt('qtyCartonsScale')}: ${fmt(c.raw)} ${tt('carton')}`; } } }
+                },
+                scales: {
+                    xTop: { type: 'linear', position: 'top', title: { display: true, text: tt('monthsUse'), font: {size: 10} }, grid: { drawOnChartArea: false } },
+                    xBottom: { type: 'linear', position: 'bottom', title: { display: true, text: tt('qtyCartonsScale'), font: {size: 10} } },
+                    y: { title: { display: false } }
+                }
+            }
+        });
+    } else {
+        let d = state.doughnutData;
+        let sumVal = d.b30 + d.b50 + d.b60 + d.b70 + d.bgt70;
+        window.myCharts[lineKey] = new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: ['<30%', '30-50%', '50-60%', '60-70%', '>70%'],
+                datasets: [{ data: [d.b30, d.b50, d.b60, d.b70, d.bgt70], backgroundColor: ['#d9232d', '#fd7e14', '#ffc107', '#28a745', '#20c997'] }]
+            },
+            options: {
+                responsive: true, maintainAspectRatio: false, layout: { padding: 0 },
+                plugins: {
+                    legend: { display: false },
+                    tooltip: { callbacks: { label: function(c) { let val = c.raw; let pct = ((val / sumVal) * 100).toFixed(1) + '%'; return ` ${c.label}: ${fmt(val)} ${tt('carton')} (${pct})`; } } }
+                }
+            }
+        });
+    }
+};
+
+window.toggleRow = function(btn, rowIdx, lineKey) {
+    let isHidden = true;
+    document.querySelectorAll('.subrow-' + rowIdx).forEach(e => { e.hidden = !e.hidden; isHidden = e.hidden; });
+    btn.textContent = isHidden ? '[+]' : '[-]';
+    if (window.chartState && window.chartState[lineKey]) {
+        let state = window.chartState[lineKey];
+        if (!isHidden) state.activeRowIdx = rowIdx;
+        else if (state.activeRowIdx === rowIdx) state.activeRowIdx = null; 
+        window.drawChart(lineKey);
+    }
+};
+
+function render() {
+  if (!DB) return;
+  const w = $('#fWarn').value, M = +$('#fMonth').value;
+  const lv = $('#fLine').value, nv = $('#fProd').value.trim();
+  const cv = $('#fCus').value.trim(); const locv = $('#fLoc').value; 
+  
+  const currentFilterKey = `${M}_${lv}_${nv}_${locv}_${cv}`;
+  if (lastFilterKey !== currentFilterKey) { cachedRows = compute(M, lv, nv, locv, cv); lastFilterKey = currentFilterKey; }
+  const rows = cachedRows;
+  
+  let h = '';
+  if (tab === 'sum') {
+    let tBegin = 0, tTr = 0, tSo = 0, tEnd = 0;
+    const body = rows.filter(r => passWarn(w, r.sku, r.lots.map(l => l.st))).map(r => {
+      tBegin += r.begin; tTr += r.tr; tSo += r.so; tEnd += r.ending;
+      const worst = r.lots.length ? r.lots.reduce((a, b) => (b.h ?? 1e9) < (a.h ?? 1e9) ? b : a).st : '';
+      const stKey = r.sku || worst || 'EMPTY';
+      const risk = ST[stKey]?.[lang === 'vi' ? 3 : 5] || '';
+      const act = ST[stKey]?.[lang === 'vi' ? 4 : 6] || '';
+      return `<tr><td>${esc(r.g.loc)}</td><td>${esc(r.g.sku)}</td><td>${esc(r.g.name)}</td><td>${esc(r.g.line)}</td>${num(r.begin)}${num(r.tr)}${num(r.so)}${num(r.ending, 1)}<td class="n">${fmt(r.cov)}</td><td>${badge(r.sku || worst)}</td><td style="white-space:normal;min-width:180px">${esc(risk)}</td><td style="white-space:normal;min-width:220px">${esc(act).replace(/\\n/g,'<br>')}</td></tr>`;
+    }).join('');
+    
+    const subtext = tt('subtotal');
+    const subRow = body ? `<tr style="font-weight:bold;background:var(--ac2);position:sticky;bottom:0;z-index:1;box-shadow:0 -1px 0 var(--line)"><td colspan="4" style="text-align:right">${subtext}</td>${num(tBegin)}${num(tTr)}${num(tSo)}${num(tEnd, 1)}<td></td><td></td><td></td><td></td></tr>` : '';
+    h = body ? `<div class="wrap"><table>${th('loc','sku','prodT','lineC','begin','tr','so','end','cov','st','risk','act')}${body}${subRow}</table></div><div class="note" style="margin-top:14px; line-height:1.6">${tt('nSum')}</div>` : `<div class="empty">${tt('empty')}</div>`;
+  } 
+  else if (tab === 'det') {
+    let body = '', tQty = 0;
+    const d = x => { if (!x) return '—'; const date = new Date(x); if (isNaN(date)) return '—'; return `${String(date.getUTCMonth() + 1).padStart(2, '0')}/${String(date.getUTCDate()).padStart(2, '0')}/${date.getUTCFullYear()}`; };
+    rows.forEach(r => r.lots.forEach(l => {
+      if (!passWarn(w, r.sku, [l.st]) && !(w === r.sku)) return;
+      if (w !== 'ALL' && w !== r.sku && l.st !== w && !(w === 'SAFE' && l.st === 'SAFE' && !r.sku)) return;
+      
+      tQty += l.qty;
+      const stKey = l.st || 'EMPTY';
+      const risk = ST[stKey]?.[lang === 'vi' ? 3 : 5] || '';
+      const act = ST[stKey]?.[lang === 'vi' ? 4 : 6] || '';
+      body += `<tr><td>${esc(r.g.loc)}</td><td>${esc(r.g.sku)}</td><td>${esc(r.g.name)}</td><td>${d(l.mnf)}</td><td>${d(l.exp)}${l.est ? ' *' : ''}</td>${num(l.qty)}<td class="n">${l.h == null ? '—' : fmt(l.h) + '%'}</td><td>${badge(l.st)}</td><td>${badge(r.sku)}</td><td style="white-space:normal;min-width:180px">${esc(risk)}</td><td style="white-space:normal;min-width:220px">${esc(act).replace(/\\n/g,'<br>')}</td></tr>`;
+    }));
+    const subtext = tt('subtotal');
+    const subRow = body ? `<tr style="font-weight:bold;background:var(--ac2);position:sticky;bottom:0;z-index:1;box-shadow:0 -1px 0 var(--line)"><td colspan="5" style="text-align:right">${subtext}</td>${num(tQty)}<td></td><td></td><td></td><td></td><td></td></tr>` : '';
+    h = body ? `<p class="note">${tt('note')} <b>*</b> ${tt('est')}</p><div class="wrap"><table>${th('loc','sku','prodT','mnf','exp','qty','hsd','lot','skuSt','risk','act')}${body}${subRow}</table></div>` : `<div class="empty">${tt('empty')}</div>`;
+  } 
+  
+  else if (tab === 'mt' || tab === 'tt') {
+    let tableData = []; 
+    const fmtD = v => { if (!v) return '—'; const d = new Date(v); if (isNaN(d.getTime())) return String(v).split('T')[0]; return `${String(d.getUTCMonth() + 1).padStart(2, '0')}/${String(d.getUTCDate()).padStart(2, '0')}/${d.getUTCFullYear()}`; };
+    const cusReLocal = cv ? new RegExp(cv, 'i') : null;
+
+    rows.forEach(r => {
+        let items = {}; 
+        
+        // Quét dữ liệu Plan
+        (r.g.planDetails || []).filter(p => p.m === M).forEach(p => {
+            let c = String(p.customer || p.channel).trim();
+            if (!items[c]) items[c] = { plan: 0, actualCus: 0, isTT: false, isMT: false, start: p.start, end: p.end };
+            items[c].plan += p.plan;
+            
+            if(String(p.channel).trim().toUpperCase() === 'TT' || c.toUpperCase() === 'TT') items[c].isTT = true;
+            else items[c].isMT = true; // Mặc định MT
+        });
+        
+        // Quét dữ liệu QAD
+        if (r.g.qadByCus && r.g.qadByCus[M]) {
+            Object.keys(r.g.qadByCus[M]).forEach(c => {
+                let cUpper = c.toUpperCase();
+                let isTT = (cUpper === 'TT' || cUpper.includes('TRUYỀN THỐNG'));
+                
+                let isMT = false;
+                const txMatch = r.g.transactions.find(tx => tx.customer === c);
+                if (txMatch && txMatch.originalType && txMatch.originalType.startsWith('MODERN TRADE')) {
+                    isMT = true;
+                } else if (!isTT && cUpper !== 'TT') { 
+                    isMT = true; 
+                }
+
+                if (!items[c]) items[c] = { plan: 0, actualCus: 0, isTT: isTT, isMT: isMT, start: null, end: null };
+                items[c].actualCus += r.g.qadByCus[M][c];
+            });
+        }
+
+        Object.keys(items).forEach(c => {
+            let d = items[c];
+            if (tab === 'tt' && !d.isTT) return;
+            if (tab === 'mt' && !d.isMT) return;
+            
+            if (cusReLocal && !cusReLocal.test(c)) return;
+
+            tableData.push({
+                loc: r.g.loc, sku: r.g.sku, name: r.g.name, line: r.g.line,
+                customerName: c, start: d.start, end: d.end,
+                plan: d.plan, actualCus: d.actualCus, rem: d.plan - d.actualCus
+            });
+        });
+    });
+    tableData.sort((a, b) => String(a.customerName).localeCompare(String(b.customerName)));
+
+    let tPlan = 0, tActual = 0, tRem = 0; let body = '';
+    let cusData = {}, lineData = {};
+    
+    tableData.forEach(d => {
+        tPlan += d.plan; tActual += d.actualCus; tRem += d.rem;
+        
+        if (!cusData[d.customerName]) cusData[d.customerName] = { plan: 0, actual: 0 };
+        cusData[d.customerName].plan += d.plan;
+        cusData[d.customerName].actual += d.actualCus;
+        
+        let l = d.line || 'Khác';
+        if (!lineData[l]) lineData[l] = { plan: 0, actual: 0 };
+        lineData[l].plan += d.plan;
+        lineData[l].actual += d.actualCus;
+        
+        let pct = d.plan > 0 ? (d.actualCus / d.plan) : (d.actualCus > 0 ? 1 : 0);
+        let achieveText = (pct * 100).toFixed(1) + '%';
+        let bg = ''; let color = '#333';
+        if (pct >= 1) { bg = '#d4edda'; color = '#155724'; } 
+        else if (pct >= 0.8) { bg = '#cce5ff'; color = '#004085'; } 
+        else if (pct >= 0.5) { bg = '#fff3cd'; color = '#856404'; } 
+        else { bg = '#f8d7da'; color = '#721c24'; } 
+        
+        const remHtml = `<td class="n" style="${d.rem < 0 ? 'color:#ea580c; font-weight:bold' : ''}">${fmt(d.rem)}</td>`;
+        
+        body += `<tr>
+            <td>${esc(d.loc)}</td>
+            <td>${esc(d.sku)} - ${esc(d.name)}</td>
+            <td>${esc(d.line)}</td>
+            <td>${esc(d.customerName)}</td>
+            <td class="text-center">${fmtD(d.start)}</td>
+            <td class="text-center">${fmtD(d.end)}</td>
+            ${num(d.plan)}
+            ${num(d.actualCus)}
+            ${remHtml}
+            <td class="n" style="background-color:${bg}; color:${color}; font-weight:bold; border-radius: 4px;">${achieveText}</td>
+        </tr>`;
+    });
+
+    const subtext = tt('subtotal');
+    let totalPct = tPlan > 0 ? (tActual / tPlan) : (tActual > 0 ? 1 : 0);
+    const subRow = body ? `<tr style="font-weight:bold;background:var(--ac2);position:sticky;bottom:0;z-index:1;box-shadow:0 -1px 0 var(--line)">
+        <td colspan="6" style="text-align:right">${subtext}</td>
+        <td class="n">${fmt(tPlan)}</td>
+        <td class="n">${fmt(tActual)}</td>
+        <td class="n" style="${tRem < 0 ? 'color:#ea580c' : ''}">${fmt(tRem)}</td>
+        <td class="n">${(totalPct*100).toFixed(1)}%</td>
+    </tr>` : '';
+
+    h = `
+    <div class="accordion" id="acc-mt">
+      <div class="accordion-item" style="border:none; margin-bottom:15px; border-radius:var(--border-radius); overflow:hidden; box-shadow:var(--shadow);">
+        <h2 class="accordion-header">
+          <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#colOverview" style="background:var(--ac2); color:var(--ac); font-weight:bold;">
+            ${tt('mtOverview')}
+          </button>
+        </h2>
+        <div id="colOverview" class="accordion-collapse collapse show" data-bs-parent="#acc-mt">
+          <div class="accordion-body" style="background:var(--card);">
+             <div class="row">
+                <div class="col-md-6" style="height:450px; min-height:0; position:relative;"><canvas id="mtChartCus"></canvas></div>
+                <div class="col-md-6" style="height:450px; min-height:0; position:relative;"><canvas id="mtChartLine"></canvas></div>
+             </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="accordion-item" style="border:none; border-radius:var(--border-radius); overflow:hidden; box-shadow:var(--shadow);">
+        <h2 class="accordion-header">
+          <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#colDetail" style="background:var(--ac2); color:var(--ac); font-weight:bold;">
+            ${tt('mtDetail')}
+          </button>
+        </h2>
+        <div id="colDetail" class="accordion-collapse collapse" data-bs-parent="#acc-mt">
+          <div class="accordion-body p-0">
+             <div class="wrap" style="max-height: 60vh; border-radius:0; box-shadow:none;">
+                <table>
+                    <tr><th>${tt('thWh')}</th><th>${tt('thProd')}</th><th>${tt('thLine')}</th><th>${tt('thCus')}</th><th class="text-center">${tt('thStart')}</th><th class="text-center">${tt('thEnd')}</th><th class="n">${tt('thPlan')}</th><th class="n">${tt('thActual')}</th><th class="n">${tt('thRem')}</th><th class="n">${tt('pctAchieved')}</th></tr>
+                    ${body || `<tr><td colspan="10" class="empty">${tt('empty')}</td></tr>`}
+                    ${subRow}
+                </table>
+             </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="note" style="margin-top:14px; font-style:italic;">${tt('mtNote')}</div>`;
+
+    $('#view').innerHTML = '<div class="animated-view">' + h + '</div>';
+
+    setTimeout(() => {
+        if (window.myMtCharts) window.myMtCharts.forEach(c => c.destroy());
+        window.myMtCharts = [];
+        
+        let ctxCus = document.getElementById('mtChartCus');
+        let ctxLine = document.getElementById('mtChartLine');
+        if(!ctxCus || !ctxLine) return;
+
+        let labelsCus = Object.keys(cusData);
+        let actualCusArr = labelsCus.map(k => cusData[k].actual);
+        let remCusArr = labelsCus.map(k => Math.max(0, cusData[k].plan - cusData[k].actual));
+
+       window.myMtCharts.push(new Chart(ctxCus, {
+           type: 'bar',
+           data: {
+              labels: labelsCus,
+              datasets: [
+                 { label: tt('sold'), data: actualCusArr, backgroundColor: '#facc15', borderRadius: 4, barPercentage: 0.9, categoryPercentage: 0.9 },
+                 { label: tt('remaining'), data: remCusArr, backgroundColor: '#e2e8f0', borderRadius: 4, barPercentage: 0.9, categoryPercentage: 0.9 }
+              ]
+           },
+           options: {
+              indexAxis: 'y', stacked: true, maintainAspectRatio: false,
+              plugins: { 
+                  title: { display: true, text: tt('mtChartCusTitle') }, 
+                  legend: { position: 'bottom'},
+                  tooltip: {
+                      callbacks: {
+                          label: function(c) { return c.dataset.label + ': ' + Math.round(c.raw).toLocaleString('en-US') + ' ' + tt('carton'); }
+                      }
+                  }
+              },
+              scales: { 
+                 x: { stacked: true, title: { display: true, text: tt('qtyCartonsScale') } }, // Bật tính năng stacked cho trục X
+                 y: { stacked: true, ticks: { font: { size: 9 }, autoSkip: false } } 
+              }
+           }
+        }));
+
+        let labelsLine = Object.keys(lineData);
+        let actualLineArr = labelsLine.map(k => lineData[k].actual);
+        let remLineArr = labelsLine.map(k => Math.max(0, lineData[k].plan - lineData[k].actual));
+        
+        window.myMtCharts.push(new Chart(ctxLine, {
+           type: 'bar',
+           data: {
+              labels: labelsLine,
+              datasets: [
+                 { label: tt('sold'), data: actualLineArr, backgroundColor: '#3b82f6', borderRadius: 4, barPercentage: 0.9, categoryPercentage: 0.9 },
+                 { label: tt('remaining'), data: remLineArr, backgroundColor: '#e2e8f0', borderRadius: 4, barPercentage: 0.9, categoryPercentage: 0.9 }
+              ]
+           },
+           options: {
+              stacked: true, maintainAspectRatio: false,
+              plugins: { 
+                  title: { display: true, text: tt('mtChartLineTitle') }, 
+                  legend: { position: 'bottom'},
+                  tooltip: {
+                      callbacks: {
+                          label: function(c) { return c.dataset.label + ': ' + Math.round(c.raw).toLocaleString('en-US') + ' ' + tt('carton'); }
+                      }
+                  }
+              },
+              scales: { 
+                 x: { stacked: true, ticks: { font: { size: 10 }, autoSkip: false } }, 
+                 y: { stacked: true, beginAtZero: true } 
+              }
+           }
+        }));
+    }, 150);
+  } 
+
+  else if (tab === 'inv') {
+    let body = ''; let t30 = 0, t50 = 0, t60 = 0, t70 = 0, tgt70 = 0, tTotal = 0; let rowIdx = 0;
+    window.chartState = {};
+    if (window.myCharts) { Object.values(window.myCharts).forEach(c => c.destroy()); } window.myCharts = {};
+    
+    rows.forEach(r => {
+        let b30 = 0, b50 = 0, b60 = 0, b70 = 0, bgt70 = 0; let details = {}; 
+        let lineKey = 'Other'; const rawName = String(r.g.name).toLowerCase();
+        if (rawName.includes('vermicelli') || rawName.includes('double dragon')) lineKey = 'Vermicelli';
+        else if (rawName.includes('mix')) lineKey = 'MIX'; else if (rawName.includes('biteez')) lineKey = 'BiteeZ';
+        else if (rawName.includes('yappy')) lineKey = 'Yappy'; else if (rawName.includes('partee')) lineKey = 'ParteeZ';
+        
+        if (lineKey !== 'Vermicelli' && lineKey !== 'Other') {
+            if (!window.chartState[lineKey]) window.chartState[lineKey] = { doughnutData: {b30:0, b50:0, b60:0, b70:0, bgt70:0}, rows: {}, activeRowIdx: null };
+        }
+
+        r.invLots.forEach(l => {
+            if(l.h == null || l.qty <= 0) return;
+            let dKey = '—'; if (l.exp) { const d = new Date(l.exp); dKey = String(d.getUTCMonth() + 1).padStart(2, '0') + '.' + d.getUTCFullYear(); }
+            if(!details[dKey]) details[dKey] = { b30:0, b50:0, b60:0, b70:0, bgt70:0 };
+            if(l.h < 30) { b30 += l.qty; details[dKey].b30 += l.qty; if(window.chartState[lineKey]) window.chartState[lineKey].doughnutData.b30 += l.qty; }
+            else if(l.h < 50) { b50 += l.qty; details[dKey].b50 += l.qty; if(window.chartState[lineKey]) window.chartState[lineKey].doughnutData.b50 += l.qty; }
+            else if(l.h < 60) { b60 += l.qty; details[dKey].b60 += l.qty; if(window.chartState[lineKey]) window.chartState[lineKey].doughnutData.b60 += l.qty; }
+            else if(l.h <= 70) { b70 += l.qty; details[dKey].b70 += l.qty; if(window.chartState[lineKey]) window.chartState[lineKey].doughnutData.b70 += l.qty; }
+            else { bgt70 += l.qty; details[dKey].bgt70 += l.qty; if(window.chartState[lineKey]) window.chartState[lineKey].doughnutData.bgt70 += l.qty; }
+        });
+
+        const rTotal = b30 + b50 + b60 + b70 + bgt70;
+        if(rTotal > 0) {
+            t30 += b30; t50 += b50; t60 += b60; t70 += b70; tgt70 += bgt70; tTotal += rTotal; rowIdx++;
+            const detailKeys = Object.keys(details).sort((a,b) => { if (a === '—') return 1; if (b === '—') return -1; const [ma, ya] = a.split('.'); const [mb, yb] = b.split('.'); return (ya - yb) || (ma - mb); });
+            
+            if (window.chartState[lineKey]) {
+                let expMonthsData = [];
+                detailKeys.forEach(mKey => {
+                    if (mKey !== '—') {
+                        let [mStr, yStr] = mKey.split('.'); let expM = parseInt(mStr), expY = parseInt(yStr); let diff = (expY - CURRENT_YEAR) * 12 + (expM - M);
+                        let dVals = details[mKey]; let qty = dVals.b30 + dVals.b50 + dVals.b60 + dVals.b70 + dVals.bgt70;
+                        let maxVal = Math.max(dVals.b30, dVals.b50, dVals.b60, dVals.b70, dVals.bgt70);
+                        let colColor = '#0dcaf0';
+                        if (maxVal === dVals.b30 && maxVal > 0) colColor = '#d9232d'; else if (maxVal === dVals.b50 && maxVal > 0) colColor = '#fd7e14';
+                        else if (maxVal === dVals.b60 && maxVal > 0) colColor = '#ffc107'; else if (maxVal === dVals.b70 && maxVal > 0) colColor = '#28a745';
+                        else if (maxVal === dVals.bgt70 && maxVal > 0) colColor = '#20c997';
+                        expMonthsData.push({ date: mKey, diff: diff, qty: qty, color: colColor });
+                    }
+                });
+                window.chartState[lineKey].rows[rowIdx] = { sku: r.g.sku, name: r.g.name, lots: expMonthsData };
+            }
+            const hasDetails = detailKeys.length > 0;
+            const btnHtml = hasDetails ? `<button type="button" class="acc-btn" onclick="window.toggleRow(this, ${rowIdx}, '${lineKey}')">[+]</button>` : '';
+            
+            body += `<tr><td>${esc(r.g.loc)}</td><td>${esc(r.g.sku)}</td><td>${btnHtml}${esc(r.g.name)}</td><td class="n">${b30 > 0 ? fmt(b30) : ''}</td><td class="n">${b50 > 0 ? fmt(b50) : ''}</td><td class="n">${b60 > 0 ? fmt(b60) : ''}</td><td class="n">${b70 > 0 ? fmt(b70) : ''}</td><td class="n">${bgt70 > 0 ? fmt(bgt70) : ''}</td><td class="n" style="font-weight:bold; background:#f0f3f2">${fmt(rTotal)}</td></tr>`;
+            if(hasDetails) {
+                detailKeys.forEach(mKey => {
+                    const dVals = details[mKey]; const dTotal = dVals.b30 + dVals.b50 + dVals.b60 + dVals.b70 + dVals.bgt70;
+                    if(dTotal > 0) {
+                        body += `<tr class="subrow-${rowIdx}" hidden style="background:var(--ac2); font-size:0.95em;"><td></td><td></td><td style="padding-left: 28px; color:var(--mut)">&#8627; ${tt('date')}: <b style="color:var(--fg)">${mKey}</b></td><td class="n">${dVals.b30 > 0 ? fmt(dVals.b30) : ''}</td><td class="n">${dVals.b50 > 0 ? fmt(dVals.b50) : ''}</td><td class="n">${dVals.b60 > 0 ? fmt(dVals.b60) : ''}</td><td class="n">${dVals.b70 > 0 ? fmt(dVals.b70) : ''}</td><td class="n">${dVals.bgt70 > 0 ? fmt(dVals.bgt70) : ''}</td><td class="n" style="font-weight:bold">${fmt(dTotal)}</td></tr>`;
+                    }
+                });
+            }
+        }
+    });
+
+    const subtext = tt('subtotal');
+    const subRow = body ? `<tr style="font-weight:bold;background:var(--ac2);position:sticky;bottom:0;z-index:1;box-shadow:0 -1px 0 var(--line)"><td colspan="3" style="text-align:right">${subtext}</td><td class="n">${t30 > 0 ? fmt(t30) : ''}</td><td class="n">${t50 > 0 ? fmt(t50) : ''}</td><td class="n">${t60 > 0 ? fmt(t60) : ''}</td><td class="n">${t70 > 0 ? fmt(t70) : ''}</td><td class="n">${tgt70 > 0 ? fmt(tgt70) : ''}</td><td class="n" style="background:#d7dfdc">${tTotal > 0 ? fmt(tTotal) : ''}</td></tr>` : '';
+
+    let validKeys = Object.keys(window.chartState).filter(k => { let d = window.chartState[k].doughnutData; return (d.b30 + d.b50 + d.b60 + d.b70 + d.bgt70) > 0; });
+    let chartHtml = `<div class="chart-grid ${validKeys.length === 1 ? 'single-chart' : ''}">`;
+    validKeys.forEach((k, idx) => { 
+        window.chartState[k].idx = idx; 
+        let isSingle = validKeys.length === 1;
+        let extraStyle = isSingle ? 'max-width: 320px; max-height: 320px; margin: 0 auto;' : '';
+        let legendHtml = '';
+        
+        if (isSingle) {
+            let d = window.chartState[k].doughnutData;
+            let total = d.b30 + d.b50 + d.b60 + d.b70 + d.bgt70;
+            if (total > 0) {
+                legendHtml = `
+                <div style="margin-top: 20px; width: 100%; max-width: 320px; margin-left: auto; margin-right: auto;">
+                    <table style="width: 100%; border-collapse: collapse; font-size: 12px; background: var(--card); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; box-shadow: var(--shadow);">
+                        <tr style="background: var(--ac2); color: var(--ac); font-weight: bold;">
+                            <th style="padding: 8px; border-bottom: 1px solid var(--line); text-align: left;">Shelf life</th>
+                            <th style="padding: 8px; border-bottom: 1px solid var(--line); text-align: right;">% (Total: ${fmt(total)})</th>
+                        </tr>
+                        ${d.b30 > 0 ? `<tr><td style="padding: 6px 8px; border-bottom: 1px solid var(--line);"><span style="display:inline-block;width:12px;height:12px;background:#d9232d;margin-right:6px;border-radius:2px;vertical-align:middle;"></span>&lt;30%</td><td style="padding: 6px 8px; text-align: right; border-bottom: 1px solid var(--line);">${(d.b30/total*100).toFixed(1)}%</td></tr>` : ''}
+                        ${d.b50 > 0 ? `<tr><td style="padding: 6px 8px; border-bottom: 1px solid var(--line);"><span style="display:inline-block;width:12px;height:12px;background:#fd7e14;margin-right:6px;border-radius:2px;vertical-align:middle;"></span>30-50%</td><td style="padding: 6px 8px; text-align: right; border-bottom: 1px solid var(--line);">${(d.b50/total*100).toFixed(1)}%</td></tr>` : ''}
+                        ${d.b60 > 0 ? `<tr><td style="padding: 6px 8px; border-bottom: 1px solid var(--line);"><span style="display:inline-block;width:12px;height:12px;background:#ffc107;margin-right:6px;border-radius:2px;vertical-align:middle;"></span>50-60%</td><td style="padding: 6px 8px; text-align: right; border-bottom: 1px solid var(--line);">${(d.b60/total*100).toFixed(1)}%</td></tr>` : ''}
+                        ${d.b70 > 0 ? `<tr><td style="padding: 6px 8px; border-bottom: 1px solid var(--line);"><span style="display:inline-block;width:12px;height:12px;background:#28a745;margin-right:6px;border-radius:2px;vertical-align:middle;"></span>60-70%</td><td style="padding: 6px 8px; text-align: right; border-bottom: 1px solid var(--line);">${(d.b70/total*100).toFixed(1)}%</td></tr>` : ''}
+                        ${d.bgt70 > 0 ? `<tr><td style="padding: 6px 8px; border-bottom: 1px solid var(--line);"><span style="display:inline-block;width:12px;height:12px;background:#20c997;margin-right:6px;border-radius:2px;vertical-align:middle;"></span>&gt;70%</td><td style="padding: 6px 8px; text-align: right; border-bottom: 1px solid var(--line);">${(d.bgt70/total*100).toFixed(1)}%</td></tr>` : ''}
+                    </table>
+                </div>`;
+            }
+        }
+
+        chartHtml += `<div class="chart-wrapper"><strong style="font-size:14px;text-transform:uppercase;color:var(--fg); margin-bottom: 10px;">${k}</strong><div class="canvas-container" style="${extraStyle}"><canvas id="donutChart${idx}"></canvas></div>${legendHtml}</div>`; 
+    });
+    chartHtml += `</div>`;
+
+    h = `
+    <div class="inv-layout">
+        <div class="inv-table-col"><div class="wrap"><table>
+            <tr><th>WH</th><th>Pd Code</th><th>Pd Name</th><th class="text-center hsd-30">&lt;30%</th><th class="text-center hsd-50">30-50%</th><th class="text-center hsd-60">50-60%</th><th class="text-center hsd-70">60-70%</th><th class="text-center hsd-gt70">&gt;70%</th><th class="text-center hsd-total">${tt('thTotal')}</th></tr>
+            ${body || `<tr><td colspan="9" class="empty">${tt('empty')}</td></tr>`}
+            ${subRow}
+        </table></div></div>
+        <div class="inv-chart-col">${chartHtml}</div>
+    </div>`;
+
+    $('#view').innerHTML = '<div class="animated-view">' + h + '</div>';
+    setTimeout(() => { validKeys.forEach(k => { window.drawChart(k); }); }, 100); return;
+  }
+  
+  else {
+    let noteHTML = `<div class="note" style="margin-top:16px; padding:16px; background:var(--card); border:1px solid var(--line); border-radius:var(--border-radius); line-height:1.6; color:var(--fg)">${tt('logicNote')}</div>`;
+    
+    const logicData = HARDCODED_LOGIC.map(item => {
+        return { id: item.id, ...item[lang] };
+    });
+
+    h = `<div class="wrap"><table>
+        <tr><th>${esc(tt('warn'))}</th><th>${esc(tt('cond'))}</th><th>${esc(tt('risk'))}</th><th>${esc(tt('act'))}</th></tr>
+        ${logicData.map(r => `<tr>
+            <td>${badge(r.id)}</td>
+            <td style="white-space:normal;min-width:180px">${esc(r.cond).replace(/\\n/g,'<br>')}</td>
+            <td style="white-space:normal;min-width:180px">${esc(r.risk).replace(/\\n/g,'<br>')}</td>
+            <td style="white-space:normal;min-width:220px">${esc(r.act).replace(/\\n/g,'<br>')}</td>
+        </tr>`).join('')}
+    </table></div>` + noteHTML;
+  }
+  $('#view').innerHTML = '<div class="animated-view">' + h + '</div>';
+}
+
+/* ============ KHỞI TẠO GIAO DIỆN & TẢI DỮ LIỆU ============ */
+function setLang(l) {
+  lang = l; 
+  $('#lvi').classList.toggle('on', l === 'vi'); $('#len').classList.toggle('on', l === 'en'); 
+  
+  $$('[data-t]').forEach(e => {
+    if (e.tagName === 'INPUT' && e.hasAttribute('placeholder')) {
+        e.placeholder = tt(e.dataset.t);
+    } else {
+        e.innerHTML = tt(e.dataset.t);
+    }
+  });
+  
+  $('#ttl').textContent = tt('ttl'); 
+  document.title = tt('ttl');
+  $('#btnOut').textContent = tt('out'); 
+  $('#btnAddFolder').title = tt('addDate');
+  
+  $('#fProd').placeholder = l === 'vi' ? 'Gõ tên SP...' : 'Type product name...';
+  $('#fCus').placeholder = l === 'vi' ? 'Gõ tên khách...' : 'Type customer name...';
+
+  let activeSels = $$('.folder-sel');
+  activeSels.forEach(sel => {
+    let firstOpt = sel.querySelector('option[value=""]');
+    if (firstOpt) firstOpt.textContent = '-- ' + tt('selDatePlaceholder') + ' --';
+  });
+
+  $$('.tabs button').forEach(b => { b.textContent = tt(b.dataset.tab); b.classList.toggle('on', b.dataset.tab === tab); });
+  updateTabSlider();
+  if(DB) { fillFilters(); render(); }
+}
+
+function fillFilters() {
+  const curL = $('#fLine').value;
+  $('#fLine').innerHTML = [['ALL', 'all'], ['mix', 0], ['biteez', 0], ['yappy', 0], ['partee', 0], ['vermicelli', 0]].map(([v, k], i) => `<option value="${v}">${k ? tt('all') : ['', 'MIX', 'BiteeZ', 'Yappy', 'ParteeZ', 'Vermicelli'][i]}</option>`).join('');
+  if (curL) $('#fLine').value = curL;
+  const curLoc = $('#fLoc').value || 'ALL'; $('#fLoc').innerHTML = `<option value="ALL">${tt('all')}</option><option value="South">South</option><option value="North">North</option>`; $('#fLoc').value = curLoc;
+  fillMonthDropdown(); fillWarn();
+}
+function fillMonthDropdown() { const curM = $('#fMonth').value; $('#fMonth').innerHTML = CFG.months.map(m => `<option value="${m}">${tt('mon')} ${m} (${MN[m - 1].replace(/^./, c => c.toUpperCase())})</option>`).join(''); if (curM && CFG.months.includes(+curM)) $('#fMonth').value = curM; }
+function fillWarn() { const cur = $('#fWarn').value || 'ALL'; $('#fWarn').innerHTML = `<option value="ALL">${tt('all')}</option>` + Object.keys(ST).filter(k=>k!=='EMPTY').map(k => `<option value="${k}">${ST[k][lang === 'vi' ? 0 : 1]}</option>`).join(''); $('#fWarn').value = cur; }
+
+const cache = {};
+async function readXlsx(folder, file) {
+  const path = `${folder}/${file}`; if (cache[path]) return cache[path];
+  const { data, error } = await sb.storage.from(CFG.bucket).download(path);
+  if (error) throw new Error(path + ': ' + error.message);
+  const wb = XLSX.read(await data.arrayBuffer(), { type: 'array', cellDates: true });
+  return (cache[path] = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: null }));
+}
+
+const HOME_URL = 'https://jamesnguyen842.github.io/Summary-MKT-Report/';
+
+async function checkAuth() {
+  try {
+    sb = sb || supabase.createClient(CFG.url, CFG.key);
+    const { data: { session } } = await sb.auth.getSession();
+    if (!session) {
+      window.location.replace(HOME_URL);
+      return;
+    }
+
+    sb.auth.onAuthStateChange((event, sess) => {
+      if (event === 'SIGNED_OUT' || !sess) {
+        window.location.replace(HOME_URL);
+      }
+    });
+
+    $('#app').hidden = false;
+    document.body.classList.add('logged-in');
+    setLang(lang);
+    $('#dataStatus').textContent = tt('loadingFolders');
+    $('#view').innerHTML = `<div class="empty">${tt('empty')}</div>`;
+
+    const { data: list, error } = await sb.storage.from(CFG.bucket).list('', { limit: 1000 });
+    if (error) throw new Error('Không lấy được danh sách: ' + error.message);
+    ALL_FOLDERS = (list || [])
+      .map(i => {
+        const m = i.name.match(/^(\d{2})\.(\d{2})\.(\d{4})$/);
+        if (m) return { name: i.name, d: +m[1], m: +m[2], y: +m[3], isEOM: +m[1] === new Date(+m[3], +m[2], 0).getDate() };
+        return null;
+      })
+      .filter(Boolean)
+      .sort((a, b) => b.y - a.y || b.m - a.m || b.d - a.d);
+
+    $('#dataStatus').textContent = '';
+    addFolderSelect();
+  } catch (e) {
+    $('#dataStatus').textContent = 'Lỗi: ' + (e.message || e);
   }
 }
 
-async function loadAllData() {
+function addFolderSelect() { const sel = document.createElement('select'); sel.className = 'folder-sel'; sel.innerHTML = `<option value="">-- ${tt('selDatePlaceholder')} --</option>` + ALL_FOLDERS.map(f => `<option value="${f.name}">${f.name}</option>`).join(''); $('#folder-container').appendChild(sel); }  
+
+async function confirmLoadData() { 
+  const sels = $$('.folder-sel').map(s => s.value).filter(Boolean); if (!sels.length) return alert(tt('reqErr'));
+  const selected = sels.map(name => ALL_FOLDERS.find(f => f.name === name));
+  const monthKeys = selected.map(f => `${f.m}-${f.y}`); if (new Set(monthKeys).size !== monthKeys.length) return alert(tt('dupErr'));
+  SELECTED_FOLDERS = selected; $('#dataStatus').textContent = tt('wait');
+  
   try {
-    debugText = ""; $('#debugView').hidden = false; $('#btnLoad').disabled = true;
-    logD("Chạy lệnh tải dữ liệu...");
-
-    logD("Đang gọi hệ thống...");
-    const res = await fetch(CFG.planUrl); const json = await res.json();
-    const unitMap = {}, custypeMap = {}, skuMap = {};
-    
-    (json.unit || []).forEach(r => { unitMap[String(Object.values(r)[0]).trim().toUpperCase()] = String(r['EA Qty Type'] || r['ea qty type'] || '').trim(); });
-    (json.custype || []).forEach(r => { const keys = Object.keys(r); if (keys.length >= 2) custypeMap[String(r[keys[0]]).trim().toUpperCase()] = String(r[keys[1]]).trim(); });
-    (json.sku || []).forEach(r => { const keys = Object.keys(r); if (keys.length >= 2) { const code = String(r[keys[0]] || '').trim().toUpperCase(); if(code) skuMap[cleanSku(code)] = String(r[keys[1]] || '').trim(); } });
-
-    const { data: masterBlob, error: mErr } = await sb.storage.from(CFG.bucket).download('master.xlsx');
-    if (mErr) throw mErr;
-    const mWB = XLSX.read(await masterBlob.arrayBuffer(), { type: 'array' });
-    const masterRaw = XLSX.utils.sheet_to_json(mWB.Sheets[mWB.SheetNames[0]], { defval: null });
-    
-    const masterMap = new Map();
-    masterRaw.forEach(r => {
-      const code = cleanSku(getCol(r, /^item.*code$|^item.*number$|^sku$|^mã/i));
-      if (!code) return;
-      const rawName = String(getCol(r, /^(tên|description)/i) || '').trim();
-      masterMap.set(code, { name: rawName, ea: { 1: +getCol(r, /^ea qty #1/i)||1, 2: +getCol(r, /^ea qty #2/i)||1, 3: +getCol(r, /^ea qty #3/i)||1 } });
-    });
-
-    const getCartonQty = (sku, qty, uom) => {
-      const baseSku = cleanSku(sku); const m = masterMap.get(baseSku);
-      const u = String(uom || '').trim().toUpperCase(); const t = unitMap[u] || '';
-      const eaLevel = /3|cn|can/i.test(t) ? 3 : /2|pack/i.test(t) ? 2 : 1;
-      return m ? (qty / (m.ea[eaLevel] || 1)) : qty;
-    };
-
-    const { data: files, error: fErr } = await sb.storage.from(CFG.bucket).list('', { limit: 100 });
-    if (fErr) throw fErr;
-    
-    const qadFiles = files.filter(f => f.name && f.name.toLowerCase().endsWith('.xlsx') && !f.name.toLowerCase().includes('master') && !f.name.startsWith('.'));
-    
-    let allPromos = [];
-    const salesAggMap = new Map();
-
-    const addSaleMetric = (month, hq, area, prov, line, type, customer, sku, skuName, netVal, focNetVal, ctnVal) => {
-      if (!netVal && !focNetVal && !ctnVal) return;
-      const key = `${month}|${hq}|${area}|${prov}|${line}|${type}|${customer}|${sku}|${skuName}`;
-      const existing = salesAggMap.get(key);
-      if (existing) {
-        existing.netSales += netVal;
-        existing.focNetSales += focNetVal;
-        existing.totalCtn += ctnVal;
-      } else {
-        salesAggMap.set(key, {
-          month, hq, area, prov, line, type, customer, sku, skuName,
-          netSales: netVal, focNetSales: focNetVal, totalCtn: ctnVal
-        });
-      }
-    };
-
-    for (const f of qadFiles) {
-      logD(`-------------`);
-      logD(`Đang xử lí file: ${f.name}`);
-      
-      let fileMonthStr = "Unknown";
-      const m1 = f.name.match(/(\d{4})[\.\-_](\d{1,2})/); 
-      const m2 = f.name.match(/(\d{1,2})[\.\-_](\d{4})/); 
-      if (m1) fileMonthStr = `${m1[1]}.${String(m1[2]).padStart(2, '0')}`;
-      else if (m2) fileMonthStr = `${m2[2]}.${String(m2[1]).padStart(2, '0')}`;
-
-      const { data: fileBlob, error: fileErr } = await sb.storage.from(CFG.bucket).download(f.name);
-      if (fileErr) throw fileErr;
-      
-      const wb = XLSX.read(await fileBlob.arrayBuffer(), { type: 'array', cellDates: true });
-      const sheet = wb.Sheets[wb.SheetNames[0]];
-      const raw = XLSX.utils.sheet_to_json(sheet, { defval: null });
-      const headerRow = XLSX.utils.sheet_to_json(sheet, { header: 1, range: 0 })[0] || [];
-      const colBKey = (headerRow[1] !== undefined && headerRow[1] !== null) ? String(headerRow[1]) : null;
-      const colXKey = (headerRow[23] !== undefined && headerRow[23] !== null) ? String(headerRow[23]) : null;
-
-      const invoices = {};
-      raw.forEach(r => {
-        const invRaw = getCol(r, /^invoice.*number$|^mã.*ct|^hóa.*đơn|^so.*ct|^số.*ct$/i);
-        const inv = String(invRaw || '').trim();
-        if (!inv) return;
-        if (!invoices[inv]) invoices[inv] = [];
-        invoices[inv].push(r);
-      });
-
-      const skipInvoices = new Set();
-      const invoiceSignatures = {};
-      
-      Object.keys(invoices).forEach(inv => {
-          let totalAbsNet = 0, totalAbsQty = 0, cusIdentifier = "";
-          invoices[inv].forEach(r => {
-              const net = parseNum(getCol(r, /^net.*sales$|^doanh.*thu$/i));
-              const qty = parseNum(getCol(r, /^qty.*invoiced$|^sales.*qty$|^số.*lượng$/i));
-              totalAbsNet += Math.abs(net);
-              totalAbsQty += Math.abs(qty);
-              if (!cusIdentifier) {
-                  cusIdentifier = String(getCol(r, /^key.*cus/i) || getCol(r, /^bill.*to/i) || '').trim();
-              }
-          });
-          const sig = `${cusIdentifier}_${totalAbsNet.toFixed(2)}_${totalAbsQty.toFixed(2)}`;
-          invoiceSignatures[inv] = { isCCN: String(inv).toUpperCase().includes('CCN'), sig: sig };
-      });
-
-      const ccnKeys = Object.keys(invoiceSignatures).filter(k => invoiceSignatures[k].isCCN);
-      const civKeys = Object.keys(invoiceSignatures).filter(k => !invoiceSignatures[k].isCCN);
-
-      ccnKeys.forEach(ccn => {
-          const sig = invoiceSignatures[ccn].sig;
-          const matchingCiv = civKeys.find(civ => invoiceSignatures[civ].sig === sig && !skipInvoices.has(civ));
-          skipInvoices.add(ccn); 
-          if (matchingCiv) skipInvoices.add(matchingCiv); 
-      });
-
-      Object.values(invoices).forEach(invRows => {
-        const invNumber = String(getCol(invRows[0], /^invoice.*number$|^mã.*ct|^hóa.*đơn|^so.*ct|^số.*ct$/i) || '').trim();
-        if (skipInvoices.has(invNumber)) return;
-
-        const firstRow = invRows[0];
-        const rawInvDate = (colBKey && firstRow[colBKey] !== undefined && firstRow[colBKey] !== null)
-            ? firstRow[colBKey]
-            : getCol(firstRow, /^invoice.*date$|^inv.*date$|^ngày.*hóa.*đơn|^ngày.*ct/i);
-        const invDateMs = parseInvDate(rawInvDate);
-
-        const cusTypeRaw = String(getCol(firstRow, /^customer.*type$|^loại.*khách$/i) || '').trim().toUpperCase();
-        const cusNameRaw = String(getCol(firstRow, /^bill.*to.*desc|^customer.*name|^khách.*hàng|^tên.*khách/i) || getCol(firstRow, /^key.*cus/i) || getCol(firstRow, /^customer$/i) || '').trim();
-        const hq = String(getCol(firstRow, /^hq$/i) || '').trim();
-        const area = String(getCol(firstRow, /^area|^vùng/i) || '').trim();
-        const prov = String(getCol(firstRow, /^province|^tỉnh/i) || '').trim();
-        
-        let typeStr = 'Other';
-        if (cusTypeRaw.includes('MODERN')) typeStr = 'MT';
-        else if (cusTypeRaw.includes('TRADITIONAL')) typeStr = 'TT';
-        else if (cusTypeRaw.includes('E-COMMERCE') || cusTypeRaw.includes('ECOMMERCE')) typeStr = 'E-Commerce';
-        else if (cusTypeRaw.includes('ICB')) typeStr = 'ICB';
-        const customer = custypeMap[cusTypeRaw] || cusNameRaw;
-
-        if (typeStr === 'ICB' || typeStr === 'E-Commerce') return;
-
-        // --- BƯỚC ĐẾM (PRE-CHECK) CHO PHÒNG TUYẾN YAPPY ---
-        let yappyBaseCount = 0;
-        let yappyCkctCount = 0;
-        invRows.forEach(r => {
-            const item = String(getCol(r, /^item.*number$|^item.*code$|^mã.*vật.*tư|^sku$/i) || '').trim().toUpperCase();
-            const rawLineDesc = String(getCol(r, /^product.*line.*desc/i) || '').trim().toUpperCase();
-            if (rawLineDesc.includes('YAPPY')) {
-                if (item.startsWith('CKCT')) {
-                    yappyCkctCount++;
-                } else if (!item.endsWith('-01')) {
-                    yappyBaseCount++;
-                }
-            }
-        });
-        
-        // Điều kiện kích hoạt thuật toán Yappy Block Matching: Có từ 2 dòng mua trở lên NHƯNG chỉ có 1 dòng CKCT.
-        const useSpecialYappyLogic = (yappyBaseCount >= 2 && yappyCkctCount === 1);
-
-
-        // --- BƯỚC 0: TIỀN XỬ LÝ ĐỘC QUYỀN CKCT CHO NGÀNH HÀNG YAPPY (NẾU KÍCH HOẠT PHÒNG TUYẾN) ---
-        if (useSpecialYappyLogic) {
-            let yappyBaseLines = [];
-            invRows.forEach(r => {
-                const item = String(getCol(r, /^item.*number$|^item.*code$|^mã.*vật.*tư|^sku$/i) || '').trim().toUpperCase();
-                const rawLineDesc = String(getCol(r, /^product.*line.*desc/i) || '').trim().toUpperCase();
-                
-                if (rawLineDesc.includes('YAPPY') && !item.startsWith('CKCT') && !item.endsWith('-01')) {
-                    const qty = parseNum(getCol(r, /^qty.*invoiced$|^sales.*qty$|^số.*lượng$/i));
-                    const uom = getCol(r, /^unit.*of.*measure$|^đơn.*vị/i);
-                    const net = parseNum(getCol(r, /^net.*sales$|^doanh.*thu$/i));
-                    const baseSku = cleanSku(item);
-                    const ctn = getCartonQty(baseSku, Math.abs(qty), uom);
-                    
-                    const mData = masterMap.get(baseSku) || {};
-                    const rawItemDesc = String(getCol(r, /^item.*number.*desc|^item.*desc|^tên.*vật.*tư|^tên.*sản.*phẩm/i) || '').trim();
-                    const finalSkuName = skuMap[baseSku] || rawItemDesc || mData.name || baseSku;
-                    
-                    yappyBaseLines.push({
-                        sku: baseSku, skuName: finalSkuName,
-                        origQty: Math.abs(qty), remQty: Math.abs(qty), 
-                        net: Math.abs(net), ctn: ctn
-                    });
-                }
-            });
-
-            invRows.forEach(r => {
-                const item = String(getCol(r, /^item.*number$|^item.*code$|^mã.*vật.*tư|^sku$/i) || '').trim().toUpperCase();
-                const rawLineDesc = String(getCol(r, /^product.*line.*desc/i) || '').trim().toUpperCase();
-                
-                if (rawLineDesc.includes('YAPPY') && item.startsWith('CKCT')) {
-                    const ckctQty = Math.abs(parseNum(getCol(r, /^qty.*invoiced$|^sales.*qty$|^số.*lượng$/i)));
-                    const ckctNet = Math.abs(parseNum(getCol(r, /^net.*sales$|^doanh.*thu$/i)));
-                    
-                    let remainingQty = ckctQty;
-                    let matchedNet = 0;
-                    let matchedSkus = {};
-                    
-                    for (let i = yappyBaseLines.length - 1; i >= 0; i--) {
-                        let b = yappyBaseLines[i];
-                        if (b.remQty <= 0) continue;
-                        
-                        let take = Math.min(b.remQty, remainingQty);
-                        b.remQty -= take;
-                        remainingQty -= take;
-                        
-                        let takeNet = b.net * (take / b.origQty);
-                        let takeCtn = b.ctn * (take / b.origQty);
-                        matchedNet += takeNet;
-                        
-                        if (!matchedSkus[b.sku]) matchedSkus[b.sku] = { name: b.skuName, ctn: 0, net: 0 };
-                        matchedSkus[b.sku].ctn += takeCtn;
-                        matchedSkus[b.sku].net += takeNet;
-                        
-                        if (remainingQty <= 1e-6) break;
-                    }
-                    
-                    let pctValue = matchedNet > 0 ? ((ckctNet / matchedNet) * 100).toFixed(2) : 0;
-                    
-                    Object.keys(matchedSkus).forEach(sku => {
-                        allPromos.push({
-                            month: fileMonthStr, hq, area, prov, line: 'Yappy', type: typeStr, customer,
-                            sku: sku, skuName: matchedSkus[sku].name, 
-                            pctValue: pctValue, dispBuy: null, dispGet: null, baseCtn: Number(matchedSkus[sku].ctn.toFixed(2)),
-                            inv: invNumber, invDate: invDateMs, promoNet: matchedSkus[sku].net,
-                            promoKey: `${invNumber}|YAPPY_STEP0|${sku}`
-                        });
-                    });
-                }
-            });
+    const sorted = [...selected].sort((a, b) => a.y - b.y || a.m - b.m || a.d - b.d);
+    const base = sorted[0], latest = sorted[sorted.length - 1]; 
+    const res = await fetch(CFG.planUrl, { redirect: 'follow' });
+    if (res.ok) { const j = await res.json(); cache['api_plan'] = j['Sales plan']||[]; cache['api_unit'] = j['unit']||[]; cache['api_sku'] = j['sku']||[]; cache['api_custype'] = j['custype']||[]; cache['api_logic'] = j['Logic']||[]; }
+    LOGIC_RULES = cache['api_logic'] || [];
+    const [master, onhand, transit] = await Promise.all(['master', 'onhand', 'transit'].map(k => readXlsx(base.name, CFG.files[k]).catch(()=>[])));
+    const latestQad = await readXlsx(latest.name, CFG.files.qad).catch(()=>[]); let allQadData = [...latestQad];
+    const presentMonths = new Set();
+    latestQad.forEach(r => { const t = parseExcelDate(r['Invoice Date'] ?? pick(r, /invoice.*date|ngày/i)); if (t) { const d = new Date(t); presentMonths.add(`${d.getUTCMonth()+1}-${d.getUTCFullYear()}`); } });
+    const neededMonths = new Set();
+    (cache['api_plan'] || []).forEach(p => { const sd = parseExcelDate(p['Starting date'] ?? pick(p, /start|bắt/i)); const ed = parseExcelDate(p['Ending date'] ?? pick(p, /end|kết/i)); if (sd) { const d = new Date(sd); neededMonths.add(`${d.getUTCMonth()+1}-${d.getUTCFullYear()}`); } if (ed) { const d = new Date(ed); neededMonths.add(`${d.getUTCMonth()+1}-${d.getUTCFullYear()}`); } });
+    const extraPromises = [];
+    for (const mKey of neededMonths) {
+        if (!presentMonths.has(mKey)) {
+            const [mStr, yStr] = mKey.split('-'); const m = +mStr, y = +yStr; const folder = ALL_FOLDERS.find(f => f.m === m && f.y === y && f.isEOM) || ALL_FOLDERS.find(f => f.m === m && f.y === y);
+            if (folder) { presentMonths.add(mKey); extraPromises.push(readXlsx(folder.name, CFG.files.qad).catch(()=>[])); }
         }
-        // --- KẾT THÚC BƯỚC 0 ---
-
-
-        // BƯỚC 1: XÂY DỰNG BỨC TƯỜNG RÀO & GOM NHÓM NGÀNH MỤC TIÊU
-        const baseRowsMap = {}; 
-        const groupAgg = {}; 
-        const invoiceBaseLines = new Set();
-        const invSkuPricePerCtn = {};
-        const invGroupPricePerCtn = {};
-        
-        invRows.forEach(r => {
-            const lNum = parseInt(getCol(r, /^line$|^dòng$/i));
-            const itemVal = getCol(r, /^item.*number$|^item.*code$|^mã.*vật.*tư|^sku$/i);
-            if (isNaN(lNum) || !itemVal) return;
-            const item = String(itemVal).trim().toUpperCase();
-
-            let isCKCT = item.startsWith('CKCT');
-            let isFOC = item.endsWith('-01');
-
-            if (!isCKCT && !isFOC) {
-                const rawLineDesc = String(getCol(r, /^product.*line.*desc/i) || '').trim().toUpperCase();
-                let finalLine = null;
-                if (rawLineDesc.includes('MIX')) finalLine = 'MIX';
-                else if (rawLineDesc.includes('BITEEZ')) finalLine = 'BiteeZ';
-                else if (rawLineDesc.includes('PARTEEZ')) finalLine = 'ParteeZ';
-                else if (rawLineDesc.includes('DOUBLE')) finalLine = 'Vermicelli';
-                else if (rawLineDesc.includes('YAPPY')) finalLine = 'Yappy';
-                
-                const baseSku = cleanSku(item);
-                const mData = masterMap.get(baseSku) || {};
-                const rawItemDesc = String(getCol(r, /^item.*number.*desc|^item.*desc|^tên.*vật.*tư|^tên.*sản.*phẩm/i) || '').trim();
-                const finalSkuName = skuMap[baseSku] || rawItemDesc || mData.name || baseSku;
-
-                const qty = parseNum(getCol(r, /^qty.*invoiced$|^sales.*qty$|^số.*lượng$/i));
-                const uom = getCol(r, /^unit.*of.*measure$|^đơn.*vị/i);
-                const ctnAbs = getCartonQty(baseSku, Math.abs(qty), uom);
-                const rawNetPrice = (colXKey && r[colXKey] !== undefined && r[colXKey] !== null)
-                    ? parseNum(r[colXKey])
-                    : parseNum(getCol(r, /^net.*price$/i));
-                const pricePerCtn = (ctnAbs > 0 && rawNetPrice > 0) ? ((rawNetPrice * Math.abs(qty)) / ctnAbs) : 0;
-                if (pricePerCtn > 0) invSkuPricePerCtn[baseSku] = pricePerCtn;
-                
-                let groupKey = null;
-                if (finalLine) {
-                    invoiceBaseLines.add(finalLine);
-                    const weight = extractWeight(finalSkuName);
-                    groupKey = `${finalLine}_${weight}`;
-                    if (pricePerCtn > 0 && !invGroupPricePerCtn[groupKey]) {
-                        invGroupPricePerCtn[groupKey] = pricePerCtn;
-                    }
-                    
-                    const net = parseNum(getCol(r, /^net.*sales$|^doanh.*thu$/i));
-
-                    if (!groupAgg[groupKey]) groupAgg[groupKey] = { line: finalLine, baseCtn: 0, baseNet: 0, ckctNet: 0, focCtn: 0, skus: [] };
-                    groupAgg[groupKey].baseCtn += ctnAbs;
-                    groupAgg[groupKey].baseNet += Math.abs(net);
-                    groupAgg[groupKey].skus.push({ sku: baseSku, skuName: finalSkuName, groupKey: groupKey, ctn: ctnAbs, net: Math.abs(net) });
-                }
-
-                baseRowsMap[lNum] = {
-                    isTarget: !!finalLine,
-                    groupKey: groupKey,
-                    sku: baseSku,
-                    skuName: finalSkuName,
-                    pricePerCtn: pricePerCtn
-                };
-            }
-        });
-
-        // GOM DỮ LIỆU CHO BIỂU ĐỒ NET_SALES & SẢN LƯỢNG HÀNG BÁN (LOẠI TRỪ TOP UP CHÉO)
-        let lastBaseSku = '', lastBaseSkuName = '';
-        invRows.forEach(r => {
-            const lNum = parseInt(getCol(r, /^line$|^dòng$/i));
-            const net = parseNum(getCol(r, /^net.*sales$|^doanh.*thu$/i));
-            const itemVal = String(getCol(r, /^item.*number$|^item.*code$|^mã.*vật.*tư|^sku$/i) || '').trim().toUpperCase();
-            if (!itemVal) return;
-
-            const rawLineDesc = String(getCol(r, /^product.*line.*desc/i) || '').trim().toUpperCase();
-            let rowLine = '';
-            if (rawLineDesc.includes('MIX')) rowLine = 'MIX';
-            else if (rawLineDesc.includes('BITEEZ')) rowLine = 'BiteeZ';
-            else if (rawLineDesc.includes('PARTEEZ')) rowLine = 'ParteeZ';
-            else if (rawLineDesc.includes('DOUBLE')) rowLine = 'Vermicelli';
-            else if (rawLineDesc.includes('YAPPY')) rowLine = 'Yappy';
-            else rowLine = rawLineDesc;
-
-            const isCKCT = itemVal.startsWith('CKCT');
-            const isFOC = itemVal.endsWith('-01');
-            const qty = parseNum(getCol(r, /^qty.*invoiced$|^sales.*qty$|^số.*lượng$/i));
-            const uom = getCol(r, /^unit.*of.*measure$|^đơn.*vị/i);
-
-            if (!isCKCT && !isFOC) {
-                const rowSku = cleanSku(itemVal);
-                const mData = masterMap.get(rowSku) || {};
-                const rawItemDesc = String(getCol(r, /^item.*number.*desc|^item.*desc|^tên.*vật.*tư|^tên.*sản.*phẩm/i) || '').trim();
-                const rowSkuName = skuMap[rowSku] || rawItemDesc || mData.name || rowSku;
-                lastBaseSku = rowSku;
-                lastBaseSkuName = rowSkuName;
-
-                const rowCtn = getCartonQty(rowSku, qty, uom);
-                addSaleMetric(fileMonthStr, hq, area, prov, rowLine, typeStr, customer, rowSku, rowSkuName, net, 0, rowCtn);
-            } else if (isCKCT) {
-                let rowSku = lastBaseSku || cleanSku(itemVal);
-                let rowSkuName = lastBaseSkuName || itemVal;
-                if (!isNaN(lNum)) {
-                    for (let i = lNum - 1; i >= 1; i--) {
-                        if (baseRowsMap[i]) {
-                            rowSku = baseRowsMap[i].sku;
-                            rowSkuName = baseRowsMap[i].skuName;
-                            break;
-                        }
-                    }
-                }
-                // Dòng CKCT đã có NET_SALES âm sẵn trong cột Y, không cộng vào sản lượng thùng
-                addSaleMetric(fileMonthStr, hq, area, prov, rowLine, typeStr, customer, rowSku, rowSkuName, net, 0, 0);
-            } else if (isFOC) {
-                // Kiểm tra quy tắc khóa chéo ngành hàng đặc biệt (loại trừ hoàn toàn top-up chéo)
-                let realBase = null;
-                if (!isNaN(lNum)) {
-                    for (let i = lNum - 1; i >= 1; i--) {
-                        if (baseRowsMap[i]) { realBase = baseRowsMap[i]; break; }
-                    }
-                }
-                if (!realBase || !realBase.isTarget || !realBase.groupKey || !groupAgg[realBase.groupKey]) return;
-
-                let focLine = null;
-                if (rawLineDesc.includes('MIX')) focLine = 'MIX';
-                else if (rawLineDesc.includes('BITEEZ')) focLine = 'BiteeZ';
-                else if (rawLineDesc.includes('PARTEEZ')) focLine = 'ParteeZ';
-                else if (rawLineDesc.includes('DOUBLE')) focLine = 'Vermicelli';
-                else if (rawLineDesc.includes('YAPPY')) focLine = 'Yappy';
-
-                if (!focLine || !invoiceBaseLines.has(focLine)) return;
-
-                const focSkuRaw = cleanSku(itemVal);
-                const mDataFoc = masterMap.get(focSkuRaw) || {};
-                const rawItemDescFoc = String(getCol(r, /^item.*number.*desc|^item.*desc|^tên.*vật.*tư|^tên.*sản.*phẩm/i) || '').trim();
-                const finalFocName = skuMap[focSkuRaw] || rawItemDescFoc || mDataFoc.name || focSkuRaw;
-                const focGroupKey = `${focLine}_${extractWeight(finalFocName)}`;
-                if (focGroupKey !== realBase.groupKey) return;
-
-                // FOC hợp lệ: soi Net Price (cột X) trong cùng hóa đơn theo đúng phân loại nhóm sản phẩm (ví dụ MIX_50g)
-                const focCtn = getCartonQty(itemVal, Math.abs(qty), uom);
-                const unitPricePerCtn = invSkuPricePerCtn[focSkuRaw] || invGroupPricePerCtn[focGroupKey] || realBase.pricePerCtn || 0;
-                const focNetValue = focCtn * unitPricePerCtn;
-
-                addSaleMetric(fileMonthStr, hq, area, prov, focLine, typeStr, customer, focSkuRaw, finalFocName, net, focNetValue, focCtn);
-            }
-        });
-
-        // BƯỚC 2: CỘNG DỒN FOC / CHIẾT KHẤU KÈM TÍNH NĂNG "KHÓA CHÉO CẤP ĐỘ HÓA ĐƠN & SKU"
-        invRows.forEach(r => {
-            const lNum = parseInt(getCol(r, /^line$|^dòng$/i));
-            const itemVal = getCol(r, /^item.*number$|^item.*code$|^mã.*vật.*tư|^sku$/i);
-            if (isNaN(lNum) || !itemVal) return;
-            const item = String(itemVal).trim().toUpperCase();
-
-            let isCKCT = item.startsWith('CKCT');
-            let isFOC = item.endsWith('-01');
-            const rawLineDesc = String(getCol(r, /^product.*line.*desc/i) || '').trim().toUpperCase();
-
-            // CHỈ CHẶN luồng cộng dồn thông thường CỦA YAPPY NẾU `useSpecialYappyLogic` ĐÃ ĐƯỢC KÍCH HOẠT VÀ XỬ LÝ Ở BƯỚC 0
-            if (useSpecialYappyLogic && isCKCT && rawLineDesc.includes('YAPPY')) return;
-
-            if (isCKCT || isFOC) {
-                let realBase = null;
-                for (let i = lNum - 1; i >= 1; i--) {
-                    if (baseRowsMap[i]) { realBase = baseRowsMap[i]; break; }
-                }
-
-                if (realBase && realBase.isTarget && realBase.groupKey && groupAgg[realBase.groupKey]) {
-                    if (isFOC) {
-                        let focLine = null;
-                        if (rawLineDesc.includes('MIX')) focLine = 'MIX';
-                        else if (rawLineDesc.includes('BITEEZ')) focLine = 'BiteeZ';
-                        else if (rawLineDesc.includes('PARTEEZ')) focLine = 'ParteeZ';
-                        else if (rawLineDesc.includes('DOUBLE')) focLine = 'Vermicelli';
-                        else if (rawLineDesc.includes('YAPPY')) focLine = 'Yappy';
-                        
-                        if (!focLine) return; 
-                        if (!invoiceBaseLines.has(focLine)) return; 
-
-                        const focSkuRaw = cleanSku(item);
-                        const mDataFoc = masterMap.get(focSkuRaw) || {};
-                        const rawItemDescFoc = String(getCol(r, /^item.*number.*desc|^item.*desc|^tên.*vật.*tư|^tên.*sản.*phẩm/i) || '').trim();
-                        const finalFocName = skuMap[focSkuRaw] || rawItemDescFoc || mDataFoc.name || focSkuRaw;
-                        
-                        const focGroupKey = `${focLine}_${extractWeight(finalFocName)}`;
-                        if (focGroupKey !== realBase.groupKey) return; 
-                    }
-
-                    if (isCKCT) {
-                        const net = parseNum(getCol(r, /^net.*sales$|^doanh.*thu$/i));
-                        groupAgg[realBase.groupKey].ckctNet += Math.abs(net);
-                    }
-                    if (isFOC) {
-                        const qty = parseNum(getCol(r, /^qty.*invoiced$|^sales.*qty$|^số.*lượng$/i));
-                        const uom = getCol(r, /^unit.*of.*measure$|^đơn.*vị/i);
-                        const ctn = getCartonQty(item, Math.abs(qty), uom);
-                        groupAgg[realBase.groupKey].focCtn += ctn;
-                    }
-                }
-            }
-        });
-
-        // BƯỚC 3: XUẤT RA ALL PROMOS
-        if (typeStr !== 'TT') {
-            invRows.forEach(r => {
-                const lNum = parseInt(getCol(r, /^line$|^dòng$/i));
-                const item = String(getCol(r, /^item.*number$|^item.*code$|^mã.*vật.*tư|^sku$/i) || '').trim().toUpperCase();
-                let isCKCT = item.startsWith('CKCT');
-                let isFOC = item.endsWith('-01');
-                const rawLineDesc = String(getCol(r, /^product.*line.*desc/i) || '').trim().toUpperCase();
-
-                // CHẶN YAPPY CKCT (nếu đã xử lý Bước 0)
-                if (useSpecialYappyLogic && isCKCT && rawLineDesc.includes('YAPPY')) return;
-
-                if (isCKCT || isFOC) {
-                    let realBase = null;
-                    for (let i = lNum - 1; i >= 1; i--) { if (baseRowsMap[i]) { realBase = baseRowsMap[i]; break; } }
-
-                    if (realBase && realBase.isTarget && realBase.groupKey) {
-                        const baseLine = groupAgg[realBase.groupKey].line;
-                        
-                        if (isFOC) {
-                            let focLine = null;
-                            if (rawLineDesc.includes('MIX')) focLine = 'MIX'; else if (rawLineDesc.includes('BITEEZ')) focLine = 'BiteeZ';
-                            else if (rawLineDesc.includes('PARTEEZ')) focLine = 'ParteeZ'; else if (rawLineDesc.includes('DOUBLE')) focLine = 'Vermicelli';
-                            else if (rawLineDesc.includes('YAPPY')) focLine = 'Yappy';
-                            
-                            if (!focLine) return;
-                            if (!invoiceBaseLines.has(focLine)) return; 
-                            
-                            const focSkuRaw = cleanSku(item);
-                            const mDataFoc = masterMap.get(focSkuRaw) || {};
-                            const rawItemDescFoc = String(getCol(r, /^item.*number.*desc|^item.*desc|^tên.*vật.*tư|^tên.*sản.*phẩm/i) || '').trim();
-                            const finalFocName = skuMap[focSkuRaw] || rawItemDescFoc || mDataFoc.name || focSkuRaw;
-                            const focGroupKey = `${focLine}_${extractWeight(finalFocName)}`;
-                            
-                            if (focGroupKey !== realBase.groupKey) return; 
-                        }
-
-                        let pctValue = null, dispBuy = null, dispGet = null;
-                        const exactBaseRow = invRows.find(x => parseInt(getCol(x, /^line$|^dòng$/i)) === (lNum - 1));
-                        
-                        if(exactBaseRow) {
-                            const baseQty = parseNum(getCol(exactBaseRow, /^qty.*invoiced$|^sales.*qty$|^số.*lượng$/i));
-                            const baseUom = getCol(exactBaseRow, /^unit.*of.*measure$|^đơn.*vị/i);
-                            const baseSkuRaw = cleanSku(getCol(exactBaseRow, /^item.*number$|^item.*code$|^mã.*vật.*tư|^sku$/i));
-                            const exactBaseCtn = getCartonQty(baseSkuRaw, Math.abs(baseQty), baseUom);
-                            const exactBaseNet = parseNum(getCol(exactBaseRow, /^net.*sales$|^doanh.*thu$/i));
-
-                            if (isCKCT && exactBaseNet !== 0) {
-                                const ckctNet = parseNum(getCol(r, /^net.*sales$|^doanh.*thu$/i));
-                                pctValue = ((Math.abs(ckctNet) / Math.abs(exactBaseNet)) * 100).toFixed(2);
-                            }
-                            if (isFOC) {
-                                const qty = parseNum(getCol(r, /^qty.*invoiced$|^sales.*qty$|^số.*lượng$/i));
-                                const uom = getCol(r, /^unit.*of.*measure$|^đơn.*vị/i);
-                                const focCtn = getCartonQty(item, Math.abs(qty), uom);
-                                
-                                if (exactBaseCtn > 0 && focCtn > 0) {
-                                    let bInt = Math.round(exactBaseCtn * 100);
-                                    let gInt = Math.round(focCtn * 100);
-                                    const divisor = gcd(bInt, gInt);
-                                    dispBuy = bInt / divisor;
-                                    dispGet = gInt / divisor;
-                                } else {
-                                    dispBuy = exactBaseCtn;
-                                    dispGet = focCtn;
-                                }
-                            }
-                            
-                            if(pctValue !== null || dispBuy !== null) {
-                                const mData = masterMap.get(baseSkuRaw) || {};
-                                const rawItemDesc = String(getCol(exactBaseRow, /^item.*number.*desc|^item.*desc|^tên.*vật.*tư|^tên.*sản.*phẩm/i) || '').trim();
-                                const finalName = skuMap[baseSkuRaw] || rawItemDesc || mData.name || baseSkuRaw;
-
-                                allPromos.push({
-                                    month: fileMonthStr, hq, area, prov, line: baseLine, type: typeStr, customer,
-                                    sku: baseSkuRaw, skuName: finalName, 
-                                    pctValue: pctValue, dispBuy: dispBuy, dispGet: dispGet, baseCtn: Number(exactBaseCtn.toFixed(2)),
-                                    inv: invNumber, invDate: invDateMs, promoNet: Math.abs(exactBaseNet),
-                                    promoKey: `${invNumber}|LINE_${lNum - 1}|${baseSkuRaw}`
-                                });
-                            }
-                        }
-                    }
-                }
-            });
-        } else {
-            Object.keys(groupAgg).forEach(gKey => {
-                const agg = groupAgg[gKey];
-                if (agg.baseCtn === 0) return;
-                
-                let pctValue = null, dispBuy = null, dispGet = null;
-                // CHẶN CỘNG DỒN NẾU LÀ YAPPY VÀ CÓ CKCT (vì Bước 0 đã nhặt rồi)
-                if (agg.ckctNet > 0 && agg.baseNet > 0) pctValue = ((agg.ckctNet / agg.baseNet) * 100).toFixed(2);
-                if (agg.focCtn > 0) {
-                    dispGet = Math.round((agg.focCtn / agg.baseCtn) * 100);
-                    dispBuy = 100;
-                }
-
-                if (pctValue !== null || dispBuy !== null) {
-                    const skuAgg = {};
-                    agg.skus.forEach(s => {
-                        if(!skuAgg[s.sku]) skuAgg[s.sku] = { name: s.skuName, ctn: 0, net: 0 };
-                        skuAgg[s.sku].ctn += s.ctn;
-                        skuAgg[s.sku].net += s.net;
-                    });
-                    Object.keys(skuAgg).forEach(sku => {
-                        const indCtn = Number(skuAgg[sku].ctn.toFixed(2));
-                        allPromos.push({
-                            month: fileMonthStr, hq, area, prov, line: agg.line, type: typeStr, customer,
-                            sku: sku, skuName: skuAgg[sku].name, 
-                            pctValue: pctValue, dispBuy: dispBuy, dispGet: dispGet, baseCtn: indCtn,
-                            inv: invNumber, invDate: invDateMs, promoNet: skuAgg[sku].net,
-                            promoKey: `${invNumber}|TT_${gKey}|${sku}`
-                        });
-                    });
-                }
-            });
-        }
-      });
     }
-
-    GLOBAL_DATA = allPromos;
-    GLOBAL_SALES = Array.from(salesAggMap.values());
-    logD(`THÀNH CÔNG! Đã xử lý ${GLOBAL_DATA.length} dòng lệnh để kết xuất ra chương trình promotion.`);
-    MONTHS = [...new Set([...allPromos.map(x => x.month), ...GLOBAL_SALES.map(x => x.month)])].sort();
-    populateFilters(); renderAll();
-    $('#status').textContent = `Đã kết xuất Promotion từ(${allPromos.length} dòng lệnh!)`;
-    $('#debugView').hidden = true;
-  } catch (e) {
-    console.error(e); $('#status').textContent = 'Lỗi!'; logD(`CRASHED LỖI: ${e.message}`);
-  } finally { $('#btnLoad').disabled = false; }
+    if (extraPromises.length > 0) { const extraQads = await Promise.all(extraPromises); extraQads.forEach(eq => allQadData = allQadData.concat(eq)); }
+    const years = [...new Set(selected.map(f => f.y))].sort((a,b)=>b-a); $('#fYear').innerHTML = years.map(y => `<option value="${y}">${y}</option>`).join(''); CURRENT_YEAR = years[0] || CFG.year;
+    DB = normalize({ master, onhand, transit, qad: allQadData, plan: cache['api_plan']||[], unit: cache['api_unit']||[], sku: cache['api_sku']||[], custype: cache['api_custype']||[] });
+    $('#dataStatus').textContent = tt('loaded'); fillFilters(); render();
+  } catch (e) { $('#dataStatus').textContent = 'Lỗi: ' + e.message; }
 }
 
-function populateFilters() {
-  const getUnique = key => [...new Set(GLOBAL_DATA.map(x => x[key]).filter(v => v && v !== 'Other'))].sort();
-  const fill = (id, vals) => {
-    const sel = $(id); const cur = sel.value;
-    sel.innerHTML = '<option value="">Tất cả</option>' + vals.map(v => `<option value="${v}">${v}</option>`).join('');
-    if(vals.includes(cur)) sel.value = cur;
-  };
-  fill('#fHQ', getUnique('hq')); fill('#fArea', getUnique('area'));
-  fill('#fProv', getUnique('prov')); fill('#fLine', getUnique('line'));
-  fill('#fType', getUnique('type'));
-}
-
-function applyStickyColumns() {
-  const table = $('#tableView table');
-  if (!table) return;
-  const ths = table.querySelectorAll('thead th.sticky-col');
-  let leftOffset = 0;
-  ths.forEach((th, idx) => {
-    const colClass = `.sticky-c${idx + 1}`;
-    const width = th.getBoundingClientRect().width;
-    table.querySelectorAll(colClass).forEach(cell => {
-      cell.style.left = leftOffset + 'px';
-    });
-    leftOffset += width;
-  });
-}
-
-function getFilterValues() {
-  return {
-    fH: $('#fHQ').value,
-    fA: $('#fArea').value,
-    fP: $('#fProv').value,
-    fL: $('#fLine').value,
-    fT: $('#fType').value,
-    cusSearch: $('#fCusName').value.trim().toLowerCase(),
-    prodSearch: $('#fProdName').value.trim().toLowerCase()
-  };
-}
-
-function matchFilters(r, f) {
-  return (!f.fH || r.hq === f.fH) &&
-         (!f.fA || r.area === f.fA) &&
-         (!f.fP || r.prov === f.fP) &&
-         (!f.fL || r.line === f.fL) &&
-         (!f.fT || r.type === f.fT) &&
-         (!f.cusSearch || (r.customer && r.customer.toLowerCase().includes(f.cusSearch))) &&
-         (!f.prodSearch || (r.skuName && r.skuName.toLowerCase().includes(f.prodSearch)) || (r.sku && r.sku.toLowerCase().includes(f.prodSearch)));
-}
-
-function renderTable() {
-  const f = getFilterValues();
-  const filtered = GLOBAL_DATA.filter(r => matchFilters(r, f));
-
-  if (filtered.length === 0) { $('#tableView').innerHTML = `<div style="padding: 30px; text-align: center; color: var(--mut);">Không có dữ liệu khuyến mãi phù hợp bộ lọc.</div>`; return; }
-
-  const pivot = {};
-  filtered.forEach(r => {
-    const rowKey = `${r.customer}|${r.type}|${r.sku}|${r.skuName}`;
-    if (!pivot[rowKey]) pivot[rowKey] = {};
-    if (!pivot[rowKey][r.month]) pivot[rowKey][r.month] = {};
-
-    let ruleKey = `${r.pctValue || 'NA'}|${r.dispBuy || 'NA'}|${r.dispGet || 'NA'}`;
-    
-    if (!pivot[rowKey][r.month][ruleKey]) {
-        pivot[rowKey][r.month][ruleKey] = {
-            baseCtn: 0, pctValue: r.pctValue, dispBuy: r.dispBuy, dispGet: r.dispGet,
-            invoices: new Set(), minDate: null, maxDate: null
-        };
-    }
-    const cellPromo = pivot[rowKey][r.month][ruleKey];
-    cellPromo.baseCtn += r.baseCtn;
-    if(r.inv) cellPromo.invoices.add(r.inv);
-    if (r.invDate) {
-        if (cellPromo.minDate === null || r.invDate < cellPromo.minDate) cellPromo.minDate = r.invDate;
-        if (cellPromo.maxDate === null || r.invDate > cellPromo.maxDate) cellPromo.maxDate = r.invDate;
-    }
-  });
-
-  const rowKeys = Object.keys(pivot).sort((a,b) => a.localeCompare(b));
-  let html = `<table><thead><tr><th class="sticky-col sticky-c1">KH</th><th class="sticky-col sticky-c2">Loại KH</th><th class="sticky-col sticky-c3">SKU</th><th class="sticky-col sticky-c4">Tên Sản phẩm</th>${MONTHS.map(m => `<th>${m}</th>`).join('')}</tr></thead><tbody>`;
-
-  rowKeys.forEach(k => {
-    const [cus, type, sku, name] = k.split('|');
-    const displayType = type === 'Other' ? '' : type;
-    
-    html += `<tr><td class="sticky-col sticky-c1">${cus}</td><td class="sticky-col sticky-c2">${displayType}</td><td class="sticky-col sticky-c3" style="font-weight:bold; color:var(--ac)">${sku}</td><td class="sticky-col sticky-c4">${name}</td>`;
-    MONTHS.forEach(m => {
-      const cellData = pivot[k][m];
-      if (cellData) {
-          let htmlArr = [];
-          Object.values(cellData).forEach(promo => {
-              const fmt = n => Number.isInteger(n) ? n : Number(n.toFixed(2));
-              const invList = Array.from(promo.invoices).join(', ');
-              
-              let isWarn = false;
-              if (promo.pctValue !== null && (parseFloat(promo.pctValue) % 0.5 !== 0)) isWarn = true; 
-              if (promo.dispBuy !== null && (promo.dispBuy % 1 !== 0 || promo.dispGet % 1 !== 0)) isWarn = true; 
-              
-              let warnClass = isWarn ? 'tag-warn' : '';
-
-              let tags = `<span class="promo-tag tag-qty">Mua: ${fmt(promo.baseCtn)}</span>`;
-              if (promo.pctValue !== null) tags += `<span class="promo-tag tag-pct ${warnClass}">${promo.pctValue}%</span>`;
-              if (promo.dispBuy !== null) tags += `<span class="promo-tag tag-foc ${warnClass}">B ${fmt(promo.dispBuy)} G ${fmt(promo.dispGet)}</span>`;
-              if (promo.minDate && promo.maxDate) {
-                  const dateLabel = promo.minDate === promo.maxDate
-                      ? fmtDate(promo.minDate)
-                      : `${fmtDate(promo.minDate)} - ${fmtDate(promo.maxDate)}`;
-                  tags += `<span class="promo-tag tag-date">${dateLabel}</span>`;
-              }
-              
-              htmlArr.push(`<div class="promo-group" title="Hóa đơn: ${invList}">${tags}</div>`);
-          });
-          html += `<td>${htmlArr.join('<br>')}</td>`;
-      } else {
-          html += `<td style="color:#ccc;">-</td>`;
-      }
-    });
-    html += `</tr>`;
-  });
-
-  html += `</tbody></table>`; $('#tableView').innerHTML = html;
-  if (!$('#tableView').hidden) applyStickyColumns();
-}
-
-function renderChart() {
-  const ctx = $('#salesChart');
-  if (!ctx) return;
-
-  const f = getFilterValues();
-  const totalByMonth = {};
-  const actualByMonth = {};
-  MONTHS.forEach(m => { totalByMonth[m] = 0; actualByMonth[m] = 0; });
-
-  GLOBAL_SALES.filter(r => matchFilters(r, f)).forEach(r => {
-    if (totalByMonth[r.month] !== undefined) {
-      totalByMonth[r.month] += r.netSales;
-      actualByMonth[r.month] += (r.netSales - (r.focNetSales || 0));
-    }
-  });
-
-  const totalSeries = MONTHS.map(m => Math.round(totalByMonth[m]));
-  const actualSeries = MONTHS.map(m => Math.round(actualByMonth[m]));
-
-  if (salesChartInstance) salesChartInstance.destroy();
-  salesChartInstance = new Chart(ctx, {
-    type: 'bar',
-    data: {
-      labels: MONTHS,
-      datasets: [
-        {
-          type: 'bar',
-          label: 'NET_SALES Total (Cột Y)',
-          data: totalSeries,
-          backgroundColor: 'rgba(52, 100, 92, 0.72)',
-          borderColor: '#34645c',
-          borderWidth: 1,
-          borderRadius: 4,
-          order: 2
-        },
-        {
-          type: 'line',
-          label: 'NET_SALES Thực tế (Sau trừ FOC & CKCT)',
-          data: actualSeries,
-          borderColor: '#e67e22',
-          backgroundColor: 'rgba(230, 126, 34, 0.15)',
-          borderWidth: 2.5,
-          pointRadius: 4,
-          pointBackgroundColor: '#e67e22',
-          tension: 0.25,
-          order: 1
-        }
-      ]
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      interaction: { mode: 'index', intersect: false },
-      plugins: {
-        legend: { position: 'top' },
-        tooltip: {
-          callbacks: {
-            label: (c) => `${c.dataset.label}: ${Number(c.parsed.y || 0).toLocaleString('vi-VN')}`
-          }
-        }
-      },
-      scales: {
-        x: {
-          title: { display: true, text: 'Tháng', font: { weight: 'bold' } }
-        },
-        y: {
-          type: 'linear',
-          position: 'left',
-          beginAtZero: true,
-          title: { display: true, text: 'NET_SALES (VNĐ)', color: '#34645c', font: { weight: 'bold' } },
-          ticks: { callback: v => Number(v).toLocaleString('vi-VN') }
-        }
-      }
-    }
-  });
-}
-
-function renderQtyChart() {
-  const ctx = $('#qtyChart');
-  if (!ctx) return;
-
-  const f = getFilterValues();
-  const ctnByMonth = {};
-  MONTHS.forEach(m => { ctnByMonth[m] = 0; });
-
-  GLOBAL_SALES.filter(r => matchFilters(r, f)).forEach(r => {
-    if (ctnByMonth[r.month] !== undefined) {
-      ctnByMonth[r.month] += (r.totalCtn || 0);
-    }
-  });
-
-  const ctnSeries = MONTHS.map(m => Number(ctnByMonth[m].toFixed(2)));
-  const totalAllMonths = ctnSeries.reduce((sum, v) => sum + v, 0);
-  const avgCtn = MONTHS.length > 0 ? Number((totalAllMonths / MONTHS.length).toFixed(2)) : 0;
-  const avgSeries = MONTHS.map(() => avgCtn);
-
-  if (qtyChartInstance) qtyChartInstance.destroy();
-  qtyChartInstance = new Chart(ctx, {
-    type: 'line',
-    data: {
-      labels: MONTHS,
-      datasets: [
-        {
-          label: 'Sản lượng bán ra + FOC (Thùng)',
-          data: ctnSeries,
-          borderColor: '#2563eb',
-          backgroundColor: 'rgba(37, 99, 235, 0.15)',
-          borderWidth: 2.5,
-          pointRadius: 4,
-          pointBackgroundColor: '#2563eb',
-          tension: 0.25
-        },
-        {
-          label: `Trung bình toàn bộ QAD (${avgCtn.toLocaleString('vi-VN')} thùng)`,
-          data: avgSeries,
-          borderColor: '#e67e22',
-          backgroundColor: 'rgba(230, 126, 34, 0.12)',
-          borderWidth: 2.5,
-          borderDash: [6, 4],
-          pointRadius: 3,
-          pointBackgroundColor: '#e67e22',
-          tension: 0
-        }
-      ]
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      interaction: { mode: 'index', intersect: false },
-      plugins: {
-        legend: { position: 'top' },
-        tooltip: {
-          callbacks: {
-            label: (c) => `${c.dataset.label}: ${Number(c.parsed.y || 0).toLocaleString('vi-VN')} thùng`
-          }
-        }
-      },
-      scales: {
-        x: {
-          title: { display: true, text: 'Tháng', color: '#34645c', font: { weight: 'bold' } }
-        },
-        y: {
-          beginAtZero: true,
-          title: { display: true, text: 'Sản lượng (Thùng)', color: '#2563eb', font: { weight: 'bold' } },
-          ticks: { callback: v => Number(v).toLocaleString('vi-VN') }
-        }
-      }
-    }
-  });
-}
-
-function renderAll() {
-  renderTable();
-  if (!$('#chartView').hidden) renderChart();
-  if (!$('#qtyChartView').hidden) renderQtyChart();
-}
-
-['#fHQ', '#fArea', '#fProv', '#fLine', '#fType'].forEach(id => { $(id).addEventListener('change', renderAll); });
-['#fCusName', '#fProdName'].forEach(id => { $(id).addEventListener('input', renderAll); });
+/* ============ SỰ KIỆN ============ */
+  $('#btnOut').onclick = async () => {
+  try { await sb?.auth.signOut(); } catch (e) {}
+  window.location.replace(HOME_URL);
+};
+checkAuth();
+$('#lvi').onclick = () => setLang('vi'); $('#len').onclick = () => setLang('en');
+$('#btnAddFolder').onclick = addFolderSelect; $('#btnLoadData').onclick = confirmLoadData;
+$('#fYear').onchange = (e) => { CURRENT_YEAR = +e.target.value; render(); };
+$('#fProd').oninput = render; $('#fCus').oninput = render; 
+['#fLoc', '#fLine', '#fMonth', '#fWarn'].forEach(s => $(s).onchange = render);
+$$('.tabs button').forEach(b => b.onclick = () => { tab = b.dataset.tab; $$('.tabs button').forEach(btn => btn.classList.toggle('on', btn.dataset.tab === tab)); updateTabSlider(); render(); });  
 </script>
 </body>
 </html>
